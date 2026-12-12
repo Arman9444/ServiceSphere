@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────
+   ServiceSphere design tokens — "the intelligent service network"
+   Ink on paper, jade for trust, tangerine for signal (sparingly).
+   ────────────────────────────────────────────────────────────── */
+@theme {
+  /* Core palette */
+  --color-ink: #0e1116;
+  --color-ink-2: #1a1f27;
+  --color-ink-3: #2a303a;
+  --color-paper: #f4f1ea;
+  --color-paper-2: #eae5da;
+  --color-paper-3: #fbf9f4;
+  --color-line: #d9d3c6;
+  --color-line-strong: #bfb7a6;
+  --color-muted: #5a5e66;
+  --color-muted-2: #7b7e84;
+
+  --color-jade: #1f6f5b;
+  --color-jade-deep: #175545;
+  --color-jade-soft: #d6e7df;
+  --color-jade-bright: #4fb58f;
+
+  --color-tangerine: #ff6b35;
+  --color-tangerine-ink: #b3431b; /* AA text on paper */
+  --color-tangerine-soft: #ffe2d4;
+
+  --color-ochre: #c99a2e;
+  --color-ochre-ink: #8a6714;
+  --color-ochre-soft: #f3e6c4;
+
+  --color-brick: #b23a2b;
+  --color-brick-soft: #f3d9d4;
+
+  /* Typography */
+  --font-display: var(--font-instrument-serif), "Times New Roman", serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-bangla: var(--font-hind-siliguri), var(--font-geist), sans-serif;
+
+  --text-display-xl: clamp(3rem, 7.2vw, 6.5rem);
+  --text-display-xl--line-height: 0.95;
+  --text-display-lg: clamp(2.4rem, 4.8vw, 4.25rem);
+  --text-display-lg--line-height: 1;
+  --text-display-md: clamp(1.9rem, 3.2vw, 2.75rem);
+  --text-display-md--line-height: 1.05;
+
+  --radius-card: 14px;
+  --radius-pill: 999px;
+
+  --shadow-lift: 0 1px 0 rgb(14 17 22 / 0.04), 0 12px 32px -16px rgb(14 17 22 / 0.28);
+  --shadow-float: 0 24px 60px -24px rgb(14 17 22 / 0.35);
+
+  --ease-orbit: cubic-bezier(0.22, 1, 0.36, 1);
+
+}
+
+/* Keyframes live outside @theme so they are always emitted. */
+@keyframes orbit-dot {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes draw-in {
+  from { stroke-dashoffset: var(--len, 200); }
+  to { stroke-dashoffset: 0; }
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--color-jade-soft);
+    color: var(--color-ink);
+  }
+  /* Visible, on-brand focus rings everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--color-tangerine);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .on-ink :focus-visible,
+  .bg-ink :focus-visible {
+    outline-color: var(--color-tangerine);
+  }
+  [lang="bn"],
+  .font-bangla {
+    font-family: var(--font-bangla);
+  }
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+  hr {
+    border-color: var(--color-line);
+  }
+}
+
+@layer components {
+  /* Editorial mono label: "01 — Discover" */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .rule {
+    border-top: 1px solid var(--color-line);
+  }
+  .rule-ink {
+    border-top: 1px solid var(--color-ink);
+  }
+  .paper-grain {
+    background-image:
+      radial-gradient(rgb(14 17 22 / 0.035) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-paper-2) 0%, var(--color-paper-3) 50%, var(--color-paper-2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+  .card-lift {
+    transition:
+      transform 220ms var(--ease-orbit),
+      box-shadow 220ms var(--ease-orbit),
+      border-color 220ms var(--ease-orbit);
+  }
+  .card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--color-line-strong);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Respect reduced motion: kill CSS animations/transitions globally.
+   Motion (framer) components additionally check useReducedMotion(). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .card-lift:hover {
+    transform: none;
+  }
+}
