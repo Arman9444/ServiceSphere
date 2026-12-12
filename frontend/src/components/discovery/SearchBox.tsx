@@ -193,7 +193,8 @@ export function SearchBox({
             size === "lg" ? "h-12 px-5" : "h-9 px-4 text-sm",
           )}
         >
-          <span className="hidden sm:inline">Search</span>
+          {/* Visible from `sm`; below that only the icon shows and the label is for screen readers. */}
+          <span className="sr-only sm:not-sr-only">Search</span>
           <ArrowRight size={16} aria-hidden />
         </button>
       </form>

@@ -320,7 +320,7 @@ function ExceptionsCalendar({ exceptions, rules, tz }: { exceptions: Availabilit
                   className={cn(
                     "relative flex aspect-square flex-col items-center justify-center rounded-lg border text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40",
                     ex?.kind === "unavailable"
-                      ? "border-brick/40 bg-brick-soft text-brick"
+                      ? "border-brick/40 bg-brick-soft text-brick-ink"
                       : ex?.kind === "custom_hours"
                         ? "border-ochre/50 bg-ochre-soft text-ochre-ink"
                         : open

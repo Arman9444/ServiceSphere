@@ -51,7 +51,7 @@ export function ToolChips({ tools }: { tools: ToolChip[] }) {
               "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs",
               t.status === "running" && "border-tangerine/40 bg-tangerine-soft/60 text-ink",
               t.status === "done" && "border-jade/25 bg-jade-soft/60 text-jade-deep",
-              t.status === "error" && "border-brick/30 bg-brick-soft text-brick",
+              t.status === "error" && "border-brick/30 bg-brick-soft text-brick-ink",
             )}
             title={t.summary}
           >

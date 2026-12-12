@@ -56,7 +56,8 @@ export function NotificationBell({ tone = "ink" }: { tone?: "ink" | "paper" }) {
     <div ref={wrapRef} className="relative">
       <button
         type="button"
-        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+        // The name repeats the visible badge text ("9+") so speech-input users can say what they see.
+        aria-label={unread ? `Notifications, ${unread > 9 ? "9+" : unread} unread` : "Notifications"}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((v) => !v)}

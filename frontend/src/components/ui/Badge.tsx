@@ -8,7 +8,7 @@ const tones: Record<Tone, string> = {
   jade: "bg-jade-soft text-jade-deep border-jade/20",
   tangerine: "bg-tangerine-soft text-tangerine-ink border-tangerine/25",
   ochre: "bg-ochre-soft text-ochre-ink border-ochre/30",
-  brick: "bg-brick-soft text-brick border-brick/25",
+  brick: "bg-brick-soft text-brick-ink border-brick/25",
   ink: "bg-ink text-paper border-ink",
   outline: "bg-transparent text-ink border-line-strong",
 };

@@ -31,6 +31,7 @@ and fills the **email only**.
 | `npm run lint` | ESLint (next core-web-vitals + TS) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest (jsdom) |
+| `npm run test:e2e` | Playwright browser E2E + axe accessibility suite against the real API (see [Tests](#tests)) |
 
 ## Environment
 
@@ -193,3 +194,41 @@ Multi-stage (`deps` → `build` → `runner`), standalone output, runs as the no
 `npm test` runs Vitest: the API client (CSRF header, refresh-once on 401, envelope and
 error mapping, idempotency key), form error mapping, money/time formatting, the
 search "understood" chips, and the `BookingActions` component.
+
+### Browser end-to-end + accessibility (`e2e/`, Playwright)
+
+Runs in Chromium against the **real** Go API and seeded demo database — no API mocking.
+
+```bash
+npx playwright install chromium                    # once
+API_ORIGIN=http://localhost:8080 npm run build     # the /api rewrites are compiled at build time
+npm run test:e2e                                   # starts the standalone build on :3100
+```
+
+- `playwright.config.ts`: projects `desktop-chromium` and `mobile-360` (360×740, touch), plus a
+  `setup` project that signs the demo customer/provider/admin in once through the API and stores
+  their cookies in `e2e/.auth/` (git-ignored). The web server is `npm run start` on port 3100 with
+  `API_ORIGIN` (default `http://localhost:8080`); an already running server on 3100 is reused.
+  Set `E2E_BASE_URL` to test another deployment instead (no server is started), `E2E_WORKERS` to
+  change parallelism (default 3).
+- Specs: public pages and search, help answers with citations, auth and role redirects, a real
+  booking (created, seen as pending, then cancelled again), the streaming assistant (its
+  conversation is deleted afterwards; proposed actions are never confirmed), provider dashboard and
+  analytics, admin pages, axe-core on the main screens (fails on serious/critical issues),
+  no horizontal overflow, `prefers-reduced-motion`, and security headers.
+- Every test fails on a Content-Security-Policy violation (`e2e/fixtures.ts`).
+- The tests sign in with the seeded demo password (`e2e/support.ts`, override with
+  `E2E_DEMO_PASSWORD`); it only exists in the local demo database. The wrong-password
+  test signs in successfully right afterwards so the account's failed-login counter is reset.
+
+## Security headers
+
+`next.config.ts` → `headers()` sends on every route: a Content-Security-Policy
+(`default-src 'self'`; scripts and styles `'self' 'unsafe-inline'` — Next's inline bootstrap
+scripts and React style attributes; `'unsafe-eval'` only under `next dev`; images `'self' data: blob:`;
+fonts `'self' data:`; `connect-src 'self'`; `frame-ancestors 'none'`; `base-uri`/`form-action 'self'`;
+`object-src 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy:
+strict-origin-when-cross-origin`, `X-Frame-Options: DENY` and a restrictive `Permissions-Policy`.
+Responses proxied from the API (`/api/*`, `/uploads/*`) keep the API's own, stricter headers.
+Zod runs jitless (`src/lib/zod.ts` — import `z` from there) so it never tries `new Function`
+under this policy.

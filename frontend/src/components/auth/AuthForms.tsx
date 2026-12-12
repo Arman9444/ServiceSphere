@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { api } from "@/lib/api/client";
 import { applyApiErrors, errorMessage } from "@/lib/api/forms";
 import type { AuthUser, Role } from "@/lib/api/types";

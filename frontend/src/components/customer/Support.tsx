@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { api, isApiError, isNotImplemented } from "@/lib/api/client";
 import { applyApiErrors } from "@/lib/api/forms";
 import type { Booking, Ticket, TicketStatus } from "@/lib/api/types";

@@ -6,7 +6,7 @@ import { CalendarClock, CreditCard, Printer, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { api, isApiError, isNotImplemented, newIdempotencyKey } from "@/lib/api/client";
 import { applyApiErrors, errorMessage } from "@/lib/api/forms";
 import type { Booking, DisputeReason, Invoice, Payment, Review, Slot } from "@/lib/api/types";

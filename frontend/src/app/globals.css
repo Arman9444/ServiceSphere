@@ -15,7 +15,7 @@
   --color-line: #d9d3c6;
   --color-line-strong: #bfb7a6;
   --color-muted: #5a5e66;
-  --color-muted-2: #7b7e84;
+  --color-muted-2: #64676d; /* ≥4.5:1 on paper, paper-2 and paper-3 */
 
   --color-jade: #1f6f5b;
   --color-jade-deep: #175545;
@@ -27,11 +27,12 @@
   --color-tangerine-soft: #ffe2d4;
 
   --color-ochre: #c99a2e;
-  --color-ochre-ink: #8a6714;
+  --color-ochre-ink: #7a5b10; /* AA text on paper and ochre-soft */
   --color-ochre-soft: #f3e6c4;
 
   --color-brick: #b23a2b;
   --color-brick-soft: #f3d9d4;
+  --color-brick-ink: #9e3324; /* AA text on brick-soft */
 
   /* Typography */
   --font-display: var(--font-instrument-serif), "Times New Roman", serif;

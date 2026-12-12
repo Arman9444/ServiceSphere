@@ -403,11 +403,15 @@ export function AssistantView() {
                 </ul>
               </div>
             ) : (
-              <ol role="log" aria-live="polite" aria-busy={streaming} aria-label="Conversation" className="space-y-6">
-                {items.map((it) => (
-                  <Bubble key={it.key} item={it} onPick={(t) => void send(t)} busy={streaming} />
-                ))}
-              </ol>
+              // The live region wraps the list: role="log" on the <ol> itself would strip its
+              // list semantics and orphan the <li> messages.
+              <div role="log" aria-live="polite" aria-busy={streaming} aria-label="Conversation">
+                <ol className="space-y-6">
+                  {items.map((it) => (
+                    <Bubble key={it.key} item={it} onPick={(t) => void send(t)} busy={streaming} />
+                  ))}
+                </ol>
+              </div>
             )}
             {createError && (
               <p role="alert" className="mt-4 rounded-xl border border-brick/30 bg-brick-soft/60 px-3 py-2 text-sm text-brick">

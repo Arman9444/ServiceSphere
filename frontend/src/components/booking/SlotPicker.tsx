@@ -110,7 +110,12 @@ export function SlotPicker({
                 </span>
                 <span className="font-display text-2xl leading-tight">{parts.day}</span>
                 <span className={cn("text-[11px]", active ? "text-paper/70" : "text-muted")}>{parts.month}</span>
-                {known && <span aria-label="has free slots" className={cn("absolute bottom-1.5 h-1 w-1 rounded-full", active ? "bg-tangerine" : "bg-jade")} />}
+                {known && (
+                  <>
+                    <span aria-hidden className={cn("absolute bottom-1.5 h-1 w-1 rounded-full", active ? "bg-tangerine" : "bg-jade")} />
+                    <span className="sr-only">, has free slots</span>
+                  </>
+                )}
               </button>
             );
           })}

@@ -5,7 +5,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { FilePlus2, Lock, Pencil, RefreshCw, SearchCode, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { api } from "@/lib/api/client";
 import { applyApiErrors, errorMessage } from "@/lib/api/forms";
 import { PageHeader, Panel, SectionLabel } from "@/components/ui/Card";

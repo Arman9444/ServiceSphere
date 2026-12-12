@@ -6,7 +6,7 @@ import { KeyRound, LogOut, Mail, Monitor, Smartphone, Trash2 } from "lucide-reac
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { api } from "@/lib/api/client";
 import { applyApiErrors, errorMessage } from "@/lib/api/forms";
 import type { Session, UserProfile } from "@/lib/api/types";

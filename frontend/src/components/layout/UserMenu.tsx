@@ -39,6 +39,10 @@ export function UserMenu({ user, tone = "ink" }: { user: AuthUser; tone?: "ink" 
         className={cn("inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors", tone === "paper" ? "text-paper hover:bg-paper/10" : "hover:bg-paper-2")}
       >
         <Avatar name={user.full_name} src={user.avatar_url} size={32} />
+        {/* Name from content (no aria-label) so it always contains the visible first name;
+            below `md` only the avatar shows, so the name is read from the sr-only text. */}
+        <span className="sr-only">Account menu, </span>
+        <span className="sr-only md:hidden">{user.full_name}</span>
         <span className="hidden max-w-[120px] truncate text-sm font-medium md:inline">{user.full_name.split(" ")[0]}</span>
         <ChevronDown size={14} aria-hidden />
       </button>

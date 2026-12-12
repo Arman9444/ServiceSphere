@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { api } from "@/lib/api/client";
 import { applyApiErrors } from "@/lib/api/forms";
 import type { Category } from "@/lib/api/types";

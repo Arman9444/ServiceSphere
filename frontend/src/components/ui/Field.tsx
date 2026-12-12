@@ -127,7 +127,7 @@ export function Switch({
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
-    <div role="alert" className="rounded-xl border border-brick/30 bg-brick-soft px-4 py-3 text-sm text-brick">
+    <div role="alert" className="rounded-xl border border-brick/30 bg-brick-soft px-4 py-3 text-sm text-brick-ink">
       {message}
     </div>
   );

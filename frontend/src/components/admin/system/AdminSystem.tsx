@@ -5,7 +5,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { Megaphone, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { api } from "@/lib/api/client";
 import { applyApiErrors, errorMessage } from "@/lib/api/forms";
 import { formatNumber } from "@/lib/format";

@@ -51,9 +51,14 @@ export function DataTable<T>({
   if (!loading && rows && rows.length === 0 && empty) return <>{empty}</>;
 
   return (
+    // The wrapper scrolls (wide tables on small screens, maxHeight); it must be reachable by
+    // keyboard so the hidden columns/rows can be scrolled into view without a mouse.
     <div
       className={cn("relative overflow-auto rounded-[var(--radius-card)] border border-line bg-paper-3", className)}
       style={maxHeight ? { maxHeight } : undefined}
+      tabIndex={0}
+      role="region"
+      aria-label={caption ?? "Table"}
     >
       <table className="w-full min-w-[640px] border-collapse text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}

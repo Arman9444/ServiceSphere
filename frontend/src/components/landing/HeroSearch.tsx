@@ -43,7 +43,8 @@ export function HeroSearch() {
           autoComplete="off"
         />
         <button type="submit" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper transition-colors hover:bg-jade">
-          <span className="hidden sm:inline">Find providers</span>
+          {/* Visible from `sm`; below that the icon stays and the label is for screen readers only. */}
+          <span className="sr-only sm:not-sr-only">Find providers</span>
           <ArrowRight size={16} aria-hidden />
         </button>
       </form>

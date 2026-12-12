@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, CalendarCheck, CircleCheckBig, Clock, CreditCard
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { api, isApiError, newIdempotencyKey } from "@/lib/api/client";
 import { applyApiErrors, errorMessage } from "@/lib/api/forms";
 import type { Booking, Listing, Slot, UserProfile } from "@/lib/api/types";

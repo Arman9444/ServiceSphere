@@ -58,7 +58,7 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-paper/10 pt-6 font-mono text-[11px] uppercase tracking-wider text-paper/45">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-paper/10 pt-6 font-mono text-[11px] uppercase tracking-wider text-paper/60">
           <span>© {new Date().getFullYear()} ServiceSphere</span>
           <span>Prices in BDT · Times in provider time (Asia/Dhaka)</span>
         </div>

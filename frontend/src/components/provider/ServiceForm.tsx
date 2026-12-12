@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm, useWatch, type Path, type UseFormSetError } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { api } from "@/lib/api/client";
 import { applyApiErrors } from "@/lib/api/forms";
 import type { Category, Listing, ListingInput, LocationType, PriceType } from "@/lib/api/types";
