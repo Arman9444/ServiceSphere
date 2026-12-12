@@ -72,11 +72,26 @@ func (m *moduleHandlers) aiLimit(name string, n int) func(http.Handler) http.Han
 	return middleware.RateLimit(m.a.Limiter, name, n, time.Minute, byUserOrIP)
 }
 
+// writesOnly applies mw to non-GET/HEAD requests and lets reads through.
+func writesOnly(mw func(http.Handler) http.Handler) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		limited := mw(next)
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodGet || r.Method == http.MethodHead {
+				next.ServeHTTP(w, r)
+				return
+			}
+			limited.ServeHTTP(w, r)
+		})
+	}
+}
+
 // public: no login required (auth optional — handlers personalise when present).
 func (m *moduleHandlers) public(r chi.Router) {
 	m.search.PublicRoutes(r)
 	m.recs.PublicRoutes(r)
 	m.review.PublicRoutes(r)
+	r.With(m.aiLimit("review_insights", 30)).Group(m.review.InsightsRoute)
 	m.ops.PublicRoutes(r)
 	r.With(m.aiLimit("knowledge_ask", 20)).Group(m.knowledge.PublicRoutes)
 }
@@ -100,7 +115,9 @@ func (m *moduleHandlers) bookings(r chi.Router) {
 func (m *moduleHandlers) authenticated(r chi.Router) {
 	m.recs.Routes(r)
 	m.review.Routes(r)
-	m.support.Routes(r)
+	// Creating a ticket runs AI triage (and messages may later), so writes are
+	// limited per user; reading tickets is not.
+	r.With(writesOnly(m.aiLimit("support_write", 10))).Group(m.support.Routes)
 	r.With(auth.RequireRole(auth.RoleCustomer)).Route("/assistant", func(r chi.Router) {
 		m.assistant.Routes(r)
 		r.With(m.aiLimit("assistant_message", 20)).Post("/conversations/{id}/messages", m.assistant.Send)

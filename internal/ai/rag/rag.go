@@ -681,11 +681,10 @@ func (s *Service) Ask(ctx context.Context, userID *uuid.UUID, role auth.Role, qu
 	cov := coverage(question, passages)
 	strong := len(passages) > 0 && passages[0].Similarity >= s.strongSimilarity()
 	if len(passages) == 0 || (cov < minCoverage && !strong) {
+		// The deterministic retrieval gate decided; no model was called, so
+		// the answer is labelled baseline even when an LLM is configured.
 		ans.Engine = "baseline"
 		ans.Answer = notFound(lang)
-		if s.ai.Enabled(ctx, "knowledge") {
-			ans.Engine = "llm" // the retrieval gate decided; no model call was needed
-		}
 		return ans, nil
 	}
 

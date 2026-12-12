@@ -239,7 +239,7 @@ func (s *Sandbox) Complete(ctx context.Context, id string, succeed bool) (body [
 
 // Stripe implements Gateway using Stripe Checkout Sessions over plain HTTPS
 // (no SDK, to keep the integration visible). It requires real test-mode keys;
-// see docs/PROJECT_STATUS.md for what has and has not been verified live.
+// see PROJECT_STATUS.md for what has and has not been verified live.
 type Stripe struct {
 	secretKey     string
 	webhookSecret string

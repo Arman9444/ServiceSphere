@@ -42,13 +42,20 @@ import (
 )
 
 type Service struct {
-	pool  *pgxpool.Pool
-	store *embedding.Store
-	log   *slog.Logger
+	pool     *pgxpool.Pool
+	store    *embedding.Store
+	log      *slog.Logger
+	switches FeatureSwitch
 }
 
-func NewService(pool *pgxpool.Pool, store *embedding.Store, log *slog.Logger) *Service {
-	return &Service{pool: pool, store: store, log: log}
+// FeatureSwitch reads an admin feature switch (llm.Router implements it).
+type FeatureSwitch interface {
+	FeatureOn(ctx context.Context, feature string) bool
+}
+
+// NewService creates the search service. switches may be nil (always on).
+func NewService(pool *pgxpool.Pool, store *embedding.Store, log *slog.Logger, switches FeatureSwitch) *Service {
+	return &Service{pool: pool, store: store, log: log, switches: switches}
 }
 
 // Params are the public query parameters of GET /services.
@@ -173,6 +180,12 @@ func (s *Service) Search(ctx context.Context, viewer *auth.Principal, p Params, 
 		return out, meta, err
 	}
 
+	semanticOff := false
+	if meta.Mode != "keyword" && s.switches != nil && !s.switches.FeatureOn(ctx, "search") {
+		// An administrator turned semantic matching off: keyword search only.
+		meta.Mode, semanticOff = "keyword", true
+	}
+
 	u := nlp.Understand(q)
 	meta.Understood = &u
 	eff := p
@@ -217,6 +230,9 @@ func (s *Service) Search(ctx context.Context, viewer *auth.Principal, p Params, 
 	}
 	if signals.semanticFailed {
 		meta.Notice = "Semantic matching is temporarily unavailable; showing keyword matches."
+	}
+	if semanticOff {
+		meta.Notice = "Semantic matching is turned off; showing keyword matches."
 	}
 
 	sortResults(ranked, p.Sort)

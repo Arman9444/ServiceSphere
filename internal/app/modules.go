@@ -100,8 +100,8 @@ func (a *App) buildModules(ctx context.Context) error {
 	a.Embeddings = store
 	a.Log.Info("embeddings", "model", embedder.Name(), "pgvector", store.UsesPgvector())
 
-	a.Search = search.NewService(a.Pool, store, a.Log)
-	a.Recommendations = recommendation.NewService(a.Pool, store, a.Log)
+	a.Search = search.NewService(a.Pool, store, a.Log, a.LLM)
+	a.Recommendations = recommendation.NewService(a.Pool, store, a.Log, a.LLM)
 	a.Reviews = review.NewService(a.Pool, a.Log, a.Cache, reviewai.New(a.LLM))
 
 	a.Knowledge = rag.NewService(a.Pool, a.Log, a.LLM, store)

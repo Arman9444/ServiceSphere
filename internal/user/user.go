@@ -180,7 +180,11 @@ func (s *Service) Delete(ctx context.Context, p auth.Principal, password string)
 		for _, q := range []string{
 			`DELETE FROM favorite_providers WHERE user_id = $1`, `DELETE FROM favorite_services WHERE user_id = $1`,
 			`DELETE FROM search_history WHERE user_id = $1`, `DELETE FROM conversations WHERE user_id = $1`,
-			`DELETE FROM notifications WHERE user_id = $1`,
+			`DELETE FROM notifications WHERE user_id = $1`, `DELETE FROM recommendation_events WHERE user_id = $1`,
+			`DELETE FROM ai_pending_actions WHERE user_id = $1`,
+			// Tool-call audit rows stay (counts, status, timing) but lose their
+			// arguments and the link to the person.
+			`UPDATE ai_tool_calls SET args = '{}', user_id = NULL WHERE user_id = $1`,
 		} {
 			if _, err := tx.Exec(ctx, q, p.UserID); err != nil {
 				return err

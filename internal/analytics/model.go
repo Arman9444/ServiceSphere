@@ -36,6 +36,8 @@ type bookingRow struct {
 
 // featureSQL computes features for every booking; the window counts only the
 // customer's earlier bookings, so no information from the future leaks in.
+// Expired requests (the provider never answered) are not counted as the
+// customer's cancellations.
 const featureSQL = `
 	SELECT * FROM (
 		SELECT b.id, b.reference, b.status, b.starts_at, b.created_at, b.provider_id,
@@ -44,7 +46,7 @@ const featureSQL = `
 		       extract(hour FROM b.starts_at AT TIME ZONE pp.timezone)::int AS hr,
 		       b.price_cents, b.source, pp.rating_avg::float8 AS prating,
 		       count(*) OVER w AS prior_n,
-		       coalesce(sum(CASE WHEN b.status IN ('cancelled', 'expired') THEN 1 ELSE 0 END) OVER w, 0) AS prior_cancel
+		       coalesce(sum(CASE WHEN b.status = 'cancelled' THEN 1 ELSE 0 END) OVER w, 0) AS prior_cancel
 		FROM bookings b JOIN provider_profiles pp ON pp.id = b.provider_id
 		WINDOW w AS (PARTITION BY b.customer_id ORDER BY b.created_at ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)
 	) f `
@@ -111,7 +113,9 @@ type modelCache struct {
 // A time-ordered 80/20 split gives an honest holdout AUC; the stored model is
 // then refit on all data.
 func TrainModel(ctx context.Context, pool *pgxpool.Pool) (*ModelInfo, error) {
-	rows, err := pool.Query(ctx, featureSQL+` WHERE status IN ('completed', 'cancelled', 'expired') ORDER BY created_at`)
+	// Label: cancelled (1) vs completed (0). Expired and rejected requests never
+	// became firm bookings, so they are not cancellations and are left out.
+	rows, err := pool.Query(ctx, featureSQL+` WHERE status IN ('completed', 'cancelled') ORDER BY created_at`)
 	if err != nil {
 		return nil, err
 	}
@@ -156,7 +160,7 @@ func (s *Service) loadModel(ctx context.Context) (*LogReg, *ModelInfo) {
 	c := &s.model
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.model != nil && time.Since(c.loaded) < 10*time.Minute {
+	if c.info != nil && time.Since(c.loaded) < 10*time.Minute {
 		return c.model, c.info
 	}
 	var params, metrics []byte
@@ -177,6 +181,13 @@ func (s *Service) loadModel(ctx context.Context) (*LogReg, *ModelInfo) {
 	}
 	_ = json.Unmarshal(metrics, &mt)
 	info.AUC, info.BaselineAUC, info.PositiveRate = mt.AUC, mt.BaselineAUC, mt.PositiveRate
+	if info.AUC <= info.BaselineAUC {
+		// The model did not beat the one-feature baseline on held-out data, so
+		// it is not used; the transparent heuristic scores bookings instead.
+		info.Method = fmt.Sprintf("heuristic (trained model v%d did not beat the baseline: AUC %.3f vs %.3f)", info.Version, info.AUC, info.BaselineAUC)
+		c.model, c.info, c.loaded = nil, info, time.Now()
+		return nil, info
+	}
 	c.model, c.info, c.loaded = &m, info, time.Now()
 	return c.model, c.info
 }

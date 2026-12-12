@@ -9,7 +9,10 @@
 #   IMAGE_PREFIX=ghcr.io/<owner>/servicesphere
 #   POSTGRES_PASSWORD=<long random>
 #   JWT_SECRET=<openssl rand -base64 48>
-#   SANDBOX_WEBHOOK_SECRET=<long random>     # or PAYMENT_GATEWAY=stripe + STRIPE_* keys
+#   PAYMENT_GATEWAY=stripe                   # + STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
+#   # Demo deployment without real money instead:
+#   #   PAYMENT_GATEWAY=sandbox, ALLOW_SANDBOX_PAYMENTS=true, SANDBOX_WEBHOOK_SECRET=<long random>
+#   # (customers can then "pay" with the built-in test checkout — never use with real customers)
 #   GEMINI_API_KEY=...                       # optional
 #
 #   docker compose -f docker-compose.prod.yml --env-file .env up -d
@@ -32,7 +35,8 @@ x-backend: &backend
     TRUST_PROXY: "true"
     COOKIE_SECURE: "true"
     JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
-    PAYMENT_GATEWAY: ${PAYMENT_GATEWAY:-sandbox}
+    PAYMENT_GATEWAY: ${PAYMENT_GATEWAY:?set PAYMENT_GATEWAY (stripe, or sandbox for a demo)}
+    ALLOW_SANDBOX_PAYMENTS: ${ALLOW_SANDBOX_PAYMENTS:-false}
     SANDBOX_WEBHOOK_SECRET: ${SANDBOX_WEBHOOK_SECRET:-}
     STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
     STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}

@@ -287,7 +287,7 @@ type CreateInput struct {
 
 var errSlotTaken = apperr.Conflict("slot_unavailable", "That time slot is no longer available. Please pick another time.")
 
-// Create books a slot. Concurrency strategy (see docs/learning-guide/05):
+// Create books a slot. Concurrency strategy (see docs/learning-guide/05_SQL_TRANSACTIONS_AND_CONCURRENCY.md):
 //  1. Lock the provider row (SELECT … FOR UPDATE): concurrent bookings for the
 //     same provider queue up here, so availability is checked against a stable view.
 //  2. Re-compute slots inside the transaction and verify the requested start.

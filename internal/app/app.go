@@ -170,8 +170,11 @@ func (a *App) periodicTasks() []jobs.Periodic {
 	return append(tasks, a.modulePeriodicTasks()...)
 }
 
-// retentionJob enforces the data-retention policy (docs/architecture/DATABASE.md).
-func (a *App) retentionJob(ctx context.Context, _ jobs.Job) error {
+func (a *App) retentionJob(ctx context.Context, _ jobs.Job) error { return a.EnforceRetention(ctx) }
+
+// EnforceRetention deletes data past its retention period
+// (docs/database/DATABASE.md section 15). It runs daily as a background job.
+func (a *App) EnforceRetention(ctx context.Context) error {
 	stmts := []string{
 		`DELETE FROM outbox_events WHERE dispatched_at < now() - interval '7 days'`,
 		`DELETE FROM jobs WHERE status = 'done' AND completed_at < now() - interval '7 days'`,
@@ -184,6 +187,19 @@ func (a *App) retentionJob(ctx context.Context, _ jobs.Job) error {
 		`DELETE FROM auth_sessions WHERE expires_at < now() - interval '30 days'`,
 		`DELETE FROM ai_usage_logs WHERE created_at < now() - interval '365 days'`,
 		`DELETE FROM ai_pending_actions WHERE expires_at < now() - interval '7 days'`,
+		`DELETE FROM ai_tool_calls WHERE created_at < now() - interval '90 days'`,
+		`DELETE FROM recommendation_events WHERE created_at < now() - interval '180 days'`,
+		`DELETE FROM jobs WHERE status = 'dead' AND updated_at < now() - interval '30 days'`,
+		// Payment outcomes live in payments/refunds; the raw webhook payloads
+		// are only needed for deduplication and debugging.
+		`DELETE FROM webhook_events WHERE processed_at < now() - interval '90 days'`,
+		// Embeddings whose source row is gone (deleted services, chunks, tickets).
+		`DELETE FROM embeddings e WHERE
+			(e.entity_type = 'service' AND NOT EXISTS (SELECT 1 FROM services s WHERE s.id = e.entity_id)) OR
+			(e.entity_type = 'chunk' AND NOT EXISTS (SELECT 1 FROM document_chunks c WHERE c.id = e.entity_id)) OR
+			(e.entity_type = 'ticket' AND NOT EXISTS (SELECT 1 FROM support_tickets t WHERE t.id = e.entity_id))`,
+		// audit_logs are deliberately kept: they are the append-only security
+		// and financial trail (docs/database/DATABASE.md section 15).
 	}
 	for _, s := range stmts {
 		if _, err := a.Pool.Exec(ctx, s); err != nil {

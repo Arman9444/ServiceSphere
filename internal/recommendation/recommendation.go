@@ -35,13 +35,26 @@ import (
 )
 
 type Service struct {
-	pool  *pgxpool.Pool
-	store *embedding.Store
-	log   *slog.Logger
+	pool     *pgxpool.Pool
+	store    *embedding.Store
+	log      *slog.Logger
+	switches FeatureSwitch
 }
 
-func NewService(pool *pgxpool.Pool, store *embedding.Store, log *slog.Logger) *Service {
-	return &Service{pool: pool, store: store, log: log}
+// FeatureSwitch reads an admin feature switch (llm.Router implements it).
+type FeatureSwitch interface {
+	FeatureOn(ctx context.Context, feature string) bool
+}
+
+// NewService creates the recommendation service. switches may be nil (always on).
+func NewService(pool *pgxpool.Pool, store *embedding.Store, log *slog.Logger, switches FeatureSwitch) *Service {
+	return &Service{pool: pool, store: store, log: log, switches: switches}
+}
+
+// personalised reports whether the admin switch allows using a customer's
+// history (content-based and collaborative strategies).
+func (s *Service) personalised(ctx context.Context) bool {
+	return s.switches == nil || s.switches.FeatureOn(ctx, "recommendations")
 }
 
 // Item is one recommendation.
@@ -81,10 +94,11 @@ type historyItem struct {
 func (s *Service) ForUser(ctx context.Context, viewer *auth.Principal, limit int) ([]Item, Meta, error) {
 	limit = clampLimit(limit)
 	meta := Meta{Strategy: "hybrid", Engine: "baseline"}
+	pers := s.personalised(ctx)
 	var hist []historyItem
 	city := ""
 	exclude := map[uuid.UUID]bool{}
-	if viewer != nil && viewer.Role == auth.RoleCustomer {
+	if viewer != nil && viewer.Role == auth.RoleCustomer && pers {
 		var err error
 		hist, exclude, err = s.history(ctx, viewer.UserID)
 		if err != nil {
@@ -118,9 +132,10 @@ func (s *Service) ForUser(ctx context.Context, viewer *auth.Principal, limit int
 	}
 
 	if len(hist) == 0 {
-		meta.ColdStart = true
+		// Cold start, or personalisation switched off by an administrator.
+		meta.ColdStart = pers
 		meta.Strategy = "popularity"
-		if viewer != nil {
+		if viewer != nil && pers {
 			// Use recent searches as a weak interest signal.
 			if err := s.searchInterest(ctx, viewer.UserID, get); err != nil {
 				s.log.Warn("search interest failed", "err", err)

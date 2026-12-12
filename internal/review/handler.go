@@ -14,10 +14,15 @@ type Handler struct{ svc *Service }
 
 func NewHandler(s *Service) *Handler { return &Handler{svc: s} }
 
-// PublicRoutes: reviews of a service / provider and provider review insights.
+// PublicRoutes: reviews of a service / provider.
 func (h *Handler) PublicRoutes(r chi.Router) {
 	r.Get("/services/{id}/reviews", h.forService)
 	r.Get("/providers/{id}/reviews", h.forProvider)
+}
+
+// InsightsRoute: GET /providers/{id}/review-insights (public). Registered
+// separately so the server can rate-limit it: a cache miss may call the model.
+func (h *Handler) InsightsRoute(r chi.Router) {
 	r.Get("/providers/{id}/review-insights", h.insights)
 }
 

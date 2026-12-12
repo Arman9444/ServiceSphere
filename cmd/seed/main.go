@@ -40,6 +40,12 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	if cfg.IsProduction() {
+		// The demo accounts share a password that is published in this
+		// repository, including an administrator. Never create them in production.
+		fmt.Fprintln(os.Stderr, "seed: refusing to run with APP_ENV=production (demo accounts use a public password)")
+		os.Exit(1)
+	}
 	log := logger.New(os.Stdout, "info", "text")
 	ctx := context.Background()
 	pool, err := database.Connect(ctx, cfg.DatabaseURL, 4, 1)

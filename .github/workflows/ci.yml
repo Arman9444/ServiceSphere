@@ -129,5 +129,5 @@ jobs:
         run: |
           docker compose -f docker-compose.yml config --quiet
           IMAGE_PREFIX=ghcr.io/example/servicesphere IMAGE_TAG=ci DOMAIN=example.com ACME_EMAIL=ops@example.com \
-          POSTGRES_PASSWORD=x JWT_SECRET=x \
+          POSTGRES_PASSWORD=x JWT_SECRET=x PAYMENT_GATEWAY=stripe \
             docker compose -f deploy/docker-compose.prod.yml config --quiet

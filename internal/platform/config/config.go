@@ -52,6 +52,10 @@ type Config struct {
 	PaymentGateway       string // sandbox | stripe
 	PlatformFeeBps       int    // basis points, 1000 = 10%
 	SandboxWebhookSecret string
+	// AllowSandboxPayments must be set explicitly to run the built-in sandbox
+	// PSP with APP_ENV=production. The sandbox lets customers complete their
+	// own checkout without money moving, so it is only for demo deployments.
+	AllowSandboxPayments bool
 	StripeSecretKey      string
 	StripeWebhookSecret  string
 
@@ -117,6 +121,7 @@ func Load() (*Config, error) {
 		PaymentGateway:       env("PAYMENT_GATEWAY", "sandbox"),
 		PlatformFeeBps:       envInt("PLATFORM_FEE_BPS", 1000),
 		SandboxWebhookSecret: env("SANDBOX_WEBHOOK_SECRET", ""),
+		AllowSandboxPayments: envBool("ALLOW_SANDBOX_PAYMENTS", false),
 		StripeSecretKey:      env("STRIPE_SECRET_KEY", ""),
 		StripeWebhookSecret:  env("STRIPE_WEBHOOK_SECRET", ""),
 
@@ -160,6 +165,10 @@ func (c *Config) Validate() error {
 		}
 		if !c.CookieSecure {
 			errs = append(errs, errors.New("COOKIE_SECURE must be true in production"))
+		}
+		if c.PaymentGateway == "sandbox" && !c.AllowSandboxPayments {
+			errs = append(errs, errors.New("PAYMENT_GATEWAY=sandbox in production lets customers mark their own payments as paid; "+
+				"use PAYMENT_GATEWAY=stripe, or set ALLOW_SANDBOX_PAYMENTS=true for a demo deployment where no real money is involved"))
 		}
 		if c.PaymentGateway == "sandbox" && c.SandboxWebhookSecret == "" {
 			errs = append(errs, errors.New("SANDBOX_WEBHOOK_SECRET is required"))

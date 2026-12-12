@@ -6,7 +6,7 @@
 // The Router (router.go) adds quotas, timeouts, retries, fallback and usage logs.
 //
 // Every feature that uses an LLM also has a deterministic baseline, so the app
-// works (and tests run) without any API key. See docs/architecture/AI_FEATURES.md.
+// works (and tests run) without any API key. See docs/ai/AI_FEATURES.md.
 package llm
 
 import (

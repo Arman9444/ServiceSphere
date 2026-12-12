@@ -1,6 +1,7 @@
 // Package storage saves uploaded files. Files are validated by their CONTENT
 // (magic bytes), not by the client-supplied filename or Content-Type, and are
-// stored under random names so users cannot choose paths.
+// stored under random names so users cannot choose paths. Image metadata
+// (EXIF/XMP, including GPS position) is removed before storing (strip.go).
 //
 // Two areas: "public" (service images, served at UPLOAD_BASE_URL) and
 // "private" (verification documents, only served through an authorized handler).
@@ -77,6 +78,10 @@ func (l *Local) Save(area Area, r io.Reader, maxBytes int64, allowed ...string) 
 	}
 	if !ok {
 		return nil, apperr.Invalid("unsupported_file_type", "Unsupported file type. Allowed: "+strings.Join(allowed, ", "))
+	}
+	// Remove EXIF/XMP metadata (GPS position, device details) from images.
+	if data, err = StripMetadata(ct, data); err != nil {
+		return nil, apperr.Invalid("invalid_image", "The image file is damaged or is not a valid image.")
 	}
 	name := make([]byte, 16)
 	_, _ = rand.Read(name)

@@ -977,3 +977,142 @@ func TestAccessTokenErrors(t *testing.T) {
 		t.Fatalf("token of a logged-out session = %d %s, want 401 session_revoked", st, body)
 	}
 }
+
+// TestRetentionAndAccountDeletion checks the data-retention job and that
+// deleting an account removes or unlinks the person's AI and activity data.
+func TestRetentionAndAccountDeletion(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	_, providerID := e.fx.Provider()
+	serviceID := e.fx.Service(providerID, e.fx.Category(), "AC Repair")
+	userID := e.fx.User("customer")
+	exec := func(q string, args ...any) {
+		t.Helper()
+		if _, err := e.pool.Exec(ctx, q, args...); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	count := func(q string, args ...any) int {
+		t.Helper()
+		var n int
+		if err := e.pool.QueryRow(ctx, q, args...).Scan(&n); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+		return n
+	}
+
+	// Old and fresh rows in each table the job prunes.
+	exec(`INSERT INTO ai_tool_calls (user_id, tool, args, status, created_at) VALUES
+		($1, 'search_services', '{"q":"old"}', 'ok', now() - interval '91 days'),
+		($1, 'search_services', '{"q":"new"}', 'ok', now())`, userID)
+	exec(`INSERT INTO recommendation_events (user_id, service_id, event, created_at) VALUES
+		($1, $2, 'click', now() - interval '181 days'), ($1, $2, 'click', now())`, userID, serviceID)
+	exec(`INSERT INTO jobs (kind, status, updated_at) VALUES ('test.old', 'dead', now() - interval '31 days'), ('test.new', 'dead', now())`)
+	exec(`INSERT INTO webhook_events (gateway, event_id, event_type, payload, processed_at) VALUES
+		('test', 'old', 'x', '{}', now() - interval '91 days'), ('test', 'new', 'x', '{}', now()),
+		('test', 'unprocessed', 'x', '{}', NULL)`)
+	var typ string
+	if err := e.pool.QueryRow(ctx, `SELECT format_type(atttypid, atttypmod) FROM pg_attribute
+		WHERE attrelid = 'embeddings'::regclass AND attname = 'embedding'`).Scan(&typ); err != nil {
+		t.Fatal(err)
+	}
+	zeros := strings.TrimSuffix(strings.Repeat("0,", 768), ",")
+	vec := "{" + zeros + "}"
+	if strings.HasPrefix(typ, "vector") {
+		vec = "[" + zeros + "]"
+	}
+	exec(`INSERT INTO embeddings (entity_type, entity_id, model, content_hash, embedding) VALUES
+		('service', gen_random_uuid(), 'test', '\x00', $1), ('service', $2, 'test', '\x00', $1)
+		ON CONFLICT DO NOTHING`, vec, serviceID)
+
+	if err := e.app.EnforceRetention(ctx); err != nil {
+		t.Fatalf("retention: %v", err)
+	}
+	for q, want := range map[string]int{
+		`SELECT count(*) FROM ai_tool_calls WHERE user_id = $1`:                                                        1,
+		`SELECT count(*) FROM recommendation_events WHERE user_id = $1`:                                                1,
+		`SELECT count(*) FROM jobs WHERE kind LIKE 'test.%'`:                                                           1,
+		`SELECT count(*) FROM webhook_events WHERE gateway = 'test'`:                                                   2,
+		`SELECT count(*) FROM embeddings WHERE entity_type = 'service' AND entity_id NOT IN (SELECT id FROM services)`: 0,
+		`SELECT count(*) FROM embeddings WHERE entity_type = 'service' AND entity_id = $1`:                             1,
+	} {
+		var got int
+		if strings.Contains(q, "$1") {
+			arg := any(userID)
+			if strings.Contains(q, "entity_id = $1") {
+				arg = serviceID
+			}
+			got = count(q, arg)
+		} else {
+			got = count(q)
+		}
+		if got != want {
+			t.Errorf("after retention %q = %d, want %d", q, got, want)
+		}
+	}
+
+	// Account deletion: personal activity is removed, tool-call audit rows
+	// lose their arguments and the link to the person.
+	c := e.login(userID)
+	if st, body := c.do("POST", "/me/delete-account", map[string]string{"password": testPassword}); st != http.StatusNoContent {
+		t.Fatalf("delete account = %d %s", st, body)
+	}
+	if n := count(`SELECT count(*) FROM ai_tool_calls WHERE user_id = $1 OR args::text LIKE '%new%'`, userID); n != 0 {
+		t.Errorf("tool calls still linked or carrying arguments after deletion: %d", n)
+	}
+	if n := count(`SELECT count(*) FROM recommendation_events WHERE user_id = $1`, userID); n != 0 {
+		t.Errorf("recommendation events kept after deletion: %d", n)
+	}
+	if n := count(`SELECT count(*) FROM users WHERE id = $1 AND status = 'deleted' AND full_name = 'Deleted user'`, userID); n != 1 {
+		t.Error("user was not anonymised")
+	}
+}
+
+// TestSearchAndRecommendationSwitches: the admin switches for the two
+// non-LLM AI features really change behaviour.
+func TestSearchAndRecommendationSwitches(t *testing.T) {
+	e := newEnv(t)
+	_, providerID := e.fx.Provider()
+	e.fx.Service(providerID, e.fx.Category(), "AC Repair")
+	admin := e.login(e.fx.User("admin"))
+	cust := e.login(e.fx.User("customer"))
+
+	searchMeta := func() (mode, notice string) {
+		t.Helper()
+		st, body := cust.do("GET", "/services?q=ac+repair", nil)
+		if st != http.StatusOK {
+			t.Fatalf("search = %d %s", st, body)
+		}
+		var v struct {
+			Meta struct {
+				Mode   string `json:"mode"`
+				Notice string `json:"notice"`
+			} `json:"meta"`
+		}
+		_ = json.Unmarshal(body, &v)
+		return v.Meta.Mode, v.Meta.Notice
+	}
+	if mode, _ := searchMeta(); mode != "hybrid" {
+		t.Fatalf("default search mode = %q, want hybrid", mode)
+	}
+	if st, body := admin.do("PUT", "/admin/ai/settings", map[string]any{"features": map[string]bool{"search": false, "recommendations": false}}); st != http.StatusOK {
+		t.Fatalf("save settings = %d %s", st, body)
+	}
+	if mode, notice := searchMeta(); mode != "keyword" || !strings.Contains(notice, "turned off") {
+		t.Fatalf("search with switch off: mode %q notice %q, want keyword + notice", mode, notice)
+	}
+	st, body := cust.do("GET", "/recommendations", nil)
+	if st != http.StatusOK {
+		t.Fatalf("recommendations = %d %s", st, body)
+	}
+	var rec struct {
+		Meta struct {
+			Strategy  string `json:"strategy"`
+			ColdStart bool   `json:"cold_start"`
+		} `json:"meta"`
+	}
+	_ = json.Unmarshal(body, &rec)
+	if rec.Meta.Strategy != "popularity" || rec.Meta.ColdStart {
+		t.Fatalf("recommendations with switch off = %+v, want popularity without cold start", rec.Meta)
+	}
+}

@@ -121,6 +121,9 @@ func (s *Service) list(ctx context.Context, where, order string, pg httpx.Pagina
 	return list, total, err
 }
 
+// publicStatus: a review flagged by three reports stays visible until a
+// moderator decides, so reports alone cannot hide a negative review. The
+// partial indexes in migration 0007 match this predicate.
 const publicStatus = ` r.status IN ('published', 'flagged') `
 
 var sorts = map[string]string{

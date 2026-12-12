@@ -444,6 +444,13 @@ function Settings() {
   );
 }
 
+
+// Switches whose "off" means something other than "no language model".
+const FEATURE_HINTS: Record<string, string> = {
+  search: "Off: keyword search only (no semantic matching).",
+  recommendations: "Off: popular services only (no personalisation).",
+};
+
 function SettingsForm({ initial }: { initial: AISettings }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -469,7 +476,7 @@ function SettingsForm({ initial }: { initial: AISettings }) {
   });
 
   return (
-    <Panel title="Settings" eyebrow="Switching a feature off makes it answer with smart rules only">
+    <Panel title="Settings" eyebrow="Switching a feature off makes it use smart rules only">
       <form
         className="space-y-5"
         onSubmit={(e) => {
@@ -483,6 +490,7 @@ function SettingsForm({ initial }: { initial: AISettings }) {
           {Object.entries(features).map(([k, v]) => (
             <div key={k} className="rounded-xl border border-line bg-paper px-3 py-2.5">
               <Switch checked={v} onChange={(next) => setFeatures((f) => ({ ...f, [k]: next }))} label={pretty(k)} />
+              {FEATURE_HINTS[k] && <p className="mt-1 text-xs text-muted">{FEATURE_HINTS[k]}</p>}
             </div>
           ))}
         </div>

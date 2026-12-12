@@ -14,6 +14,9 @@ import (
 )
 
 // Features that can be switched on/off by an admin (ai_settings "features").
+// Most gate LLM use (Enabled). "search" and "recommendations" use no LLM: they
+// gate embedding-based matching (semantic search; personalised content and
+// collaborative recommendations) and are read with FeatureOn.
 var Features = []string{
 	"assistant", "search", "recommendations", "review_analysis", "knowledge", "support_triage",
 	"service_description", "provider_insights", "dispute_brief",
@@ -131,6 +134,17 @@ func (r *Router) SaveSettings(ctx context.Context, s Settings, by uuid.UUID) err
 	r.settings = nil
 	r.mu.Unlock()
 	return nil
+}
+
+// FeatureOn reports only the admin switch for feature (default on). Unlike
+// Enabled it does not need an LLM provider or budget; it is for features
+// that have no LLM path.
+func (r *Router) FeatureOn(ctx context.Context, feature string) bool {
+	if r == nil {
+		return true
+	}
+	on, ok := r.Settings(ctx).Features[feature]
+	return !ok || on
 }
 
 // Enabled reports whether an LLM may be used for feature right now.

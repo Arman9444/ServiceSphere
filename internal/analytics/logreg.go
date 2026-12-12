@@ -7,7 +7,7 @@ import (
 
 // LogReg is a small L2-regularised logistic regression trained with batch
 // gradient descent on standardised features. It predicts the probability that
-// a booking will be cancelled or expire, and its coefficients make every
+// a confirmed booking will be cancelled, and its coefficients make every
 // prediction explainable ("booked < 24 h ahead raised the risk").
 type LogReg struct {
 	Features []string  `json:"features"`
