@@ -381,6 +381,7 @@ type TicketUpdate struct {
 	Category   *string    `json:"category"`
 	Department *string    `json:"department"`
 	AssigneeID *uuid.UUID `json:"assignee_id"`
+	Unassign   bool       `json:"unassign"` // true removes the assignee (assignee_id is then ignored)
 }
 
 // UpdateTicket lets staff correct triage, assign and change status.
@@ -401,6 +402,9 @@ func (s *Service) UpdateTicket(ctx context.Context, admin auth.Principal, id uui
 	if err := v.Err(); err != nil {
 		return nil, err
 	}
+	if in.Unassign {
+		in.AssigneeID = nil
+	}
 	if in.AssigneeID != nil {
 		var role string
 		if err := s.pool.QueryRow(ctx, `SELECT role FROM users WHERE id = $1`, *in.AssigneeID).Scan(&role); err != nil || role != "admin" {
@@ -409,8 +413,9 @@ func (s *Service) UpdateTicket(ctx context.Context, admin auth.Principal, id uui
 	}
 	err := database.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `UPDATE support_tickets SET status = coalesce($2, status), urgency = coalesce($3, urgency),
-			category = coalesce($4, category), department = coalesce($5, department), assignee_id = coalesce($6, assignee_id) WHERE id = $1`,
-			id, in.Status, in.Urgency, in.Category, in.Department, in.AssigneeID)
+			category = coalesce($4, category), department = coalesce($5, department),
+			assignee_id = CASE WHEN $7 THEN NULL ELSE coalesce($6, assignee_id) END WHERE id = $1`,
+			id, in.Status, in.Urgency, in.Category, in.Department, in.AssigneeID, in.Unassign)
 		if err != nil {
 			return err
 		}
@@ -418,7 +423,8 @@ func (s *Service) UpdateTicket(ctx context.Context, admin auth.Principal, id uui
 			return apperr.NotFound("ticket")
 		}
 		return audit.Write(ctx, tx, audit.Entry{ActorID: admin.UserID, ActorRole: "admin", Action: "ticket.updated", EntityType: "ticket",
-			EntityID: id.String(), Metadata: map[string]any{"status": in.Status, "urgency": in.Urgency, "category": in.Category, "department": in.Department}})
+			EntityID: id.String(), Metadata: map[string]any{"status": in.Status, "urgency": in.Urgency, "category": in.Category, "department": in.Department,
+				"assignee_id": in.AssigneeID, "unassign": in.Unassign}})
 	})
 	if err != nil {
 		return nil, err

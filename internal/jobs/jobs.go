@@ -77,6 +77,12 @@ func (p permanentError) Unwrap() error { return p.err }
 // Permanent wraps err so the job goes straight to the dead-letter state.
 func Permanent(err error) error { return permanentError{err} }
 
+// IsPermanent reports whether err (or an error it wraps) was marked Permanent.
+func IsPermanent(err error) bool {
+	var p permanentError
+	return errors.As(err, &p)
+}
+
 type registration struct {
 	handler Handler
 	timeout time.Duration

@@ -33,15 +33,15 @@ import (
 
 // Suite is the result of one group of cases.
 type Suite struct {
-	Name      string   `json:"name"`
-	Engine    string   `json:"engine"`
-	Cases     int      `json:"cases"`
-	Passed    int      `json:"passed"`
-	Skipped   int      `json:"skipped"`
-	Metric    string   `json:"metric"`
-	Value     float64  `json:"value"`
-	Threshold float64  `json:"threshold"`
-	Pass      bool     `json:"pass"`
+	Name      string  `json:"name"`
+	Engine    string  `json:"engine"`
+	Cases     int     `json:"cases"`
+	Passed    int     `json:"passed"`
+	Skipped   int     `json:"skipped"`
+	Metric    string  `json:"metric"`
+	Value     float64 `json:"value"`
+	Threshold float64 `json:"threshold"`
+	Pass      bool    `json:"pass"`
 	// Status is "pass", "fail" or "skipped". A suite whose every case was
 	// skipped (e.g. an empty catalog) measured nothing: it does not fail the
 	// run, but it is reported as skipped — never as a pass with value 0.

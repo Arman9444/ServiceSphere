@@ -224,6 +224,14 @@ func (s *Service) HandleWebhook(ctx context.Context, gatewayName string, header 
 		return nil
 	}
 	if err := s.applyOutcome(ctx, ev.SessionID, ev.Outcome, ev.GatewayPaymentID, "webhook "+ev.ID); err != nil {
+		if jobs.IsPermanent(err) {
+			// A correctly signed event we can never apply (e.g. a session this
+			// deployment did not create). Retrying cannot help, so record it,
+			// acknowledge it and leave it for reconciliation/ops to inspect.
+			s.log.Warn("webhook ignored", "gateway", gatewayName, "event_id", ev.ID, "err", err)
+			_, _ = s.pool.Exec(ctx, `UPDATE webhook_events SET processed_at = now(), error = $3 WHERE gateway = $1 AND event_id = $2`, gatewayName, ev.ID, err.Error())
+			return nil
+		}
 		_, _ = s.pool.Exec(ctx, `UPDATE webhook_events SET error = $3 WHERE gateway = $1 AND event_id = $2`, gatewayName, ev.ID, err.Error())
 		return err
 	}

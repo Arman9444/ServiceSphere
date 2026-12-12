@@ -44,6 +44,7 @@ func (h *Handler) FavoriteRoutes(r chi.Router) {
 
 // AdminRoutes: /admin
 func (h *Handler) AdminRoutes(r chi.Router) {
+	r.Get("/categories", h.adminCategories)
 	r.Post("/categories", h.createCategory)
 	r.Put("/categories/{id}", h.updateCategory)
 	r.Delete("/categories/{id}", h.deleteCategory)
@@ -291,4 +292,15 @@ func (h *Handler) moderate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.NoContent(w)
+}
+
+// adminCategories: GET /admin/categories — all categories, inactive included.
+// service_count here counts every service in the category, not only public ones.
+func (h *Handler) adminCategories(w http.ResponseWriter, r *http.Request) {
+	list, err := h.svc.AdminCategories(r.Context())
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.OK(w, list)
 }

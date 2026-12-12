@@ -436,7 +436,9 @@ type ListFilter struct {
 // List returns bookings visible to p: own bookings for customers, received
 // bookings for providers, everything for admins.
 func (s *Service) List(ctx context.Context, p auth.Principal, f ListFilter) ([]Booking, int64, error) {
-	scope := "TRUE"
+	// Admins see everything. $1 must still appear with a type: an unused
+	// parameter makes PostgreSQL fail with "could not determine data type".
+	scope := "$1::uuid IS NOT NULL"
 	switch {
 	case p.IsCustomer():
 		scope = "b.customer_id = $1"

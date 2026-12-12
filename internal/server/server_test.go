@@ -27,6 +27,7 @@ import (
 
 	"github.com/Arman9444/ServiceSphere/internal/app"
 	"github.com/Arman9444/ServiceSphere/internal/auth"
+	"github.com/Arman9444/ServiceSphere/internal/payment"
 	"github.com/Arman9444/ServiceSphere/internal/platform/config"
 	"github.com/Arman9444/ServiceSphere/internal/server"
 	"github.com/Arman9444/ServiceSphere/internal/testutil"
@@ -185,6 +186,10 @@ func TestRoleChecksAreEnforcedByTheServer(t *testing.T) {
 		{"provider own dashboard", prov, "/provider/dashboard", http.StatusOK},
 		{"provider insights", prov, "/provider/insights", http.StatusOK},
 		{"admin dashboard", admin, "/admin/dashboard", http.StatusOK},
+		{"admin bookings", admin, "/admin/bookings", http.StatusOK},
+		{"admin bookings via /bookings", admin, "/bookings", http.StatusOK},
+		{"provider bookings", prov, "/bookings", http.StatusOK},
+		{"customer bookings", cust, "/bookings", http.StatusOK},
 		{"admin AI overview", admin, "/admin/ai/overview", http.StatusOK},
 		{"admin jobs", admin, "/admin/jobs", http.StatusOK},
 		{"admin system", admin, "/admin/system", http.StatusOK},
@@ -682,6 +687,47 @@ func TestSupportTicketTriageAndPrivacy(t *testing.T) {
 	if st, _ = alice.do("POST", "/admin/tickets/"+tk.ID.String()+"/suggest-reply", map[string]any{}); st != http.StatusForbidden {
 		t.Fatalf("customer requesting a staff draft = %d, want 403", st)
 	}
+
+	// Assign to an admin, refuse a non-admin assignee, then unassign.
+	adminID := e.fx.User("admin")
+	var upd struct {
+		AssigneeID *uuid.UUID `json:"assignee_id"`
+	}
+	path := "/admin/tickets/" + tk.ID.String()
+	st, body = admin.do("PATCH", path, map[string]any{"assignee_id": adminID})
+	decode(t, http.StatusOK, st, body, &upd)
+	if upd.AssigneeID == nil || *upd.AssigneeID != adminID {
+		t.Fatalf("assign = %s", body)
+	}
+	if st, body = admin.do("PATCH", path, map[string]any{"assignee_id": e.fx.User("customer")}); st != http.StatusUnprocessableEntity && st != http.StatusBadRequest {
+		t.Fatalf("assigning a customer = %d %s", st, body)
+	}
+	st, body = admin.do("PATCH", path, map[string]any{"unassign": true})
+	decode(t, http.StatusOK, st, body, &upd)
+	if upd.AssigneeID != nil {
+		t.Fatalf("unassign = %s", body)
+	}
+}
+
+func TestAdminSeesInactiveCategories(t *testing.T) {
+	e := newEnv(t)
+	cat := e.fx.Category()
+	if _, err := e.pool.Exec(context.Background(), `UPDATE service_categories SET is_active = false WHERE id = $1`, cat); err != nil {
+		t.Fatal(err)
+	}
+	has := func(c *client, path string) bool {
+		st, body := c.do("GET", path, nil)
+		if st != http.StatusOK {
+			t.Fatalf("GET %s = %d %s", path, st, body)
+		}
+		return strings.Contains(string(body), cat.String())
+	}
+	if has(e.anon(), "/categories") {
+		t.Fatal("public category list includes an inactive category")
+	}
+	if !has(e.login(e.fx.User("admin")), "/admin/categories") {
+		t.Fatal("admin category list misses the inactive category")
+	}
 }
 
 // pastBookings inserts finished bookings spread over the last n weeks (direct
@@ -814,5 +860,68 @@ func TestProviderAndAdminAI(t *testing.T) {
 		}
 	} else if st != http.StatusServiceUnavailable && st != http.StatusForbidden {
 		t.Fatalf("disabled feature returned %d %s", st, body)
+	}
+}
+
+func TestProviderCreatesServiceWithoutOptionalFields(t *testing.T) {
+	e := newEnv(t)
+	provUser, _ := e.fx.Provider()
+	prov := e.login(provUser)
+	cat := e.fx.Category()
+	// No tags, city or status: the server fills the defaults.
+	st, body := prov.do("POST", "/provider/services", map[string]any{
+		"category_id": cat, "title": "Kitchen deep cleaning", "description": "Degreasing of hob, chimney, tiles and cabinets, using our own equipment.",
+		"price_cents": 350000, "duration_minutes": 120,
+	})
+	var svc struct {
+		ID     uuid.UUID `json:"id"`
+		Status string    `json:"status"`
+		Tags   []string  `json:"tags"`
+	}
+	decode(t, http.StatusCreated, st, body, &svc)
+	if svc.Status != "draft" || svc.Tags == nil {
+		t.Fatalf("created service = %s", body)
+	}
+	// Customers cannot create services.
+	cust := e.login(e.fx.User("customer"))
+	if st, _ := cust.do("POST", "/provider/services", map[string]any{"category_id": cat, "title": "x"}); st != http.StatusForbidden {
+		t.Fatalf("customer creating a service = %d, want 403", st)
+	}
+}
+
+func TestPaymentWebhookSignatures(t *testing.T) {
+	e := newEnv(t)
+	post := func(body []byte, sig string) (int, []byte) {
+		req, _ := http.NewRequest("POST", e.srv.URL+"/api/v1/webhooks/payments/sandbox", bytes.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Sandbox-Signature", sig)
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		out, _ := io.ReadAll(res.Body)
+		return res.StatusCode, out
+	}
+	body := []byte(`{"id":"evt_test_1","type":"checkout.completed","session_id":"cs_sbx_unknown","payment_id":"pi_x","created":0}`)
+
+	// Unsigned, wrongly signed, or signed with another secret: rejected.
+	for _, sig := range []string{"", "t=1,v1=deadbeef", payment.Sign("some-other-secret", time.Now(), body)} {
+		if st, out := post(body, sig); st != http.StatusUnauthorized {
+			t.Fatalf("signature %q accepted: %d %s", sig, st, out)
+		}
+	}
+	// Replayed outside the tolerance window: rejected.
+	if st, out := post(body, payment.Sign(e.app.Cfg.SandboxWebhookSecret, time.Now().Add(-time.Hour), body)); st != http.StatusUnauthorized {
+		t.Fatalf("stale signature accepted: %d %s", st, out)
+	}
+	// Correctly signed but for a session this deployment never created:
+	// acknowledged (so the PSP stops retrying) and recorded, nothing applied.
+	if st, out := post(body, payment.Sign(e.app.Cfg.SandboxWebhookSecret, time.Now(), body)); st != http.StatusOK {
+		t.Fatalf("unknown session webhook = %d %s, want 200", st, out)
+	}
+	var errText string
+	if err := e.pool.QueryRow(context.Background(), `SELECT coalesce(error, '') FROM webhook_events WHERE event_id = 'evt_test_1'`).Scan(&errText); err != nil || errText == "" {
+		t.Fatalf("ignored webhook not recorded: %q %v", errText, err)
 	}
 }

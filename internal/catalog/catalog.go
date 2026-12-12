@@ -153,6 +153,22 @@ func (s *Service) Categories(ctx context.Context) ([]Category, error) {
 	})
 }
 
+// AdminCategories lists every category, inactive ones included, uncached.
+func (s *Service) AdminCategories(ctx context.Context) ([]Category, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT c.id, c.parent_id, c.slug, c.name, c.name_bn, c.description, c.icon, c.keywords, c.sort_order, c.is_active,
+		       (SELECT count(*) FROM services s WHERE s.category_id = c.id)
+		FROM service_categories c ORDER BY c.is_active DESC, c.sort_order, c.name`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (Category, error) {
+		var c Category
+		err := r.Scan(&c.ID, &c.ParentID, &c.Slug, &c.Name, &c.NameBN, &c.Description, &c.Icon, &c.Keywords, &c.SortOrder, &c.IsActive, &c.ServiceCount)
+		return c, err
+	})
+}
+
 type CategoryInput struct {
 	ParentID    *uuid.UUID `json:"parent_id"`
 	Slug        string     `json:"slug"`
@@ -348,7 +364,7 @@ func (s *Service) Create(ctx context.Context, p auth.Principal, in ListingInput)
 			INSERT INTO services (provider_id, category_id, title, slug, description, price_cents, price_type, duration_minutes,
 			                      location_type, city, tags, status, seo_title, seo_description)
 			VALUES ($1, $2, $3, $4, coalesce($5, ''), $6, coalesce($7, 'fixed'), $8, coalesce($9, 'on_site'),
-			        coalesce($10, (SELECT city FROM provider_profiles WHERE id = $1)), coalesce($11, '{}'), coalesce($12, 'draft'),
+			        coalesce($10, (SELECT city FROM provider_profiles WHERE id = $1)), coalesce($11::text[], '{}'), coalesce($12, 'draft'),
 			        coalesce($13, ''), coalesce($14, ''))
 			RETURNING id`,
 			pid, in.CategoryID, in.Title, user.UniqueSlug(*in.Title), in.Description, in.PriceCents, in.PriceType, in.DurationMinutes,

@@ -268,6 +268,9 @@ func (s *Service) SaveSettings(ctx context.Context, admin auth.Principal, in Set
 
 const evalKey = "eval_latest"
 
+// EvalDeps exposes the evaluation dependencies for the aieval command.
+func (s *Service) EvalDeps() eval.Deps { return s.evalDeps }
+
 func (s *Service) RunEval(ctx context.Context, admin auth.Principal) (*eval.Report, error) {
 	r := eval.Run(ctx, s.evalDeps)
 	raw, _ := json.Marshal(r)
