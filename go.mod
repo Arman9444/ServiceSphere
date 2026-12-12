@@ -2,6 +2,10 @@ module github.com/Arman9444/ServiceSphere
 
 go 1.27.0
 
+// Build with the latest patch release: go1.27.0-1.27.4 have known
+// standard-library vulnerabilities (net/http, crypto/x509, encoding/json).
+toolchain go1.27.5
+
 // The frontend's node_modules can ship Go packages (e.g. flatted); keep them
 // out of ./... patterns.
 ignore ./frontend
