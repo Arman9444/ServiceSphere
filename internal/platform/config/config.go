@@ -21,6 +21,7 @@ type Config struct {
 	LogLevel    string
 	LogFormat   string // json | text
 	CORSOrigins []string
+	TrustProxy  bool // trust X-Forwarded-For / X-Real-IP (only behind a reverse proxy)
 
 	DatabaseURL     string
 	DBMaxConns      int32
@@ -85,6 +86,7 @@ func Load() (*Config, error) {
 		LogLevel:    env("LOG_LEVEL", "info"),
 		LogFormat:   env("LOG_FORMAT", "json"),
 		CORSOrigins: splitList(env("CORS_ORIGINS", "http://localhost:3000")),
+		TrustProxy:  envBool("TRUST_PROXY", false),
 
 		DatabaseURL:     env("DATABASE_URL", "postgres://servicesphere:servicesphere@localhost:5432/servicesphere?sslmode=disable"),
 		DBMaxConns:      int32(envInt("DB_MAX_CONNS", 20)),

@@ -18,7 +18,9 @@ import (
 	"github.com/Arman9444/ServiceSphere/internal/testutil"
 )
 
-func customer(id uuid.UUID) auth.Principal { return auth.Principal{UserID: id, Role: auth.RoleCustomer} }
+func customer(id uuid.UUID) auth.Principal {
+	return auth.Principal{UserID: id, Role: auth.RoleCustomer}
+}
 
 // nextSlot returns tomorrow 10:00 in Asia/Dhaka (inside the fixture's 09:00–17:00 hours).
 func nextSlot() time.Time {

@@ -79,7 +79,9 @@ type Service struct {
 	storage *storage.Local
 }
 
-func NewService(pool *pgxpool.Pool, st *storage.Local) *Service { return &Service{pool: pool, storage: st} }
+func NewService(pool *pgxpool.Pool, st *storage.Local) *Service {
+	return &Service{pool: pool, storage: st}
+}
 
 // ByUser returns the provider profile owned by a user (the provider's own workspace).
 func (s *Service) ByUser(ctx context.Context, userID uuid.UUID) (*Profile, error) {

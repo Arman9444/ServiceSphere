@@ -31,6 +31,9 @@ func (h *Handler) Routes(r chi.Router) {
 	r.Post("/{id}/reschedule", h.reschedule)
 }
 
+// AdminList: GET /admin/bookings (List already scopes by role; admins see all).
+func (h *Handler) AdminList(w http.ResponseWriter, r *http.Request) { h.list(w, r) }
+
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	p, _ := auth.MustFromContext(r.Context())
 	var in CreateInput
