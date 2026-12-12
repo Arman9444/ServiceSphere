@@ -44,7 +44,11 @@ test("self-hosted fonts load under the CSP", async ({ page }) => {
     await document.fonts.ready;
     return Array.from(document.fonts).map((f) => ({ family: f.family, status: f.status }));
   });
-  expect(fonts.filter((f) => f.status === "error"), JSON.stringify(fonts)).toEqual([]);
+  // next/font's "<Family> Fallback" faces are size-adjusted aliases of a local system font
+  // (src: local(Arial)); they are not downloaded, and hosts without that font (e.g. Linux CI)
+  // report them as "error". Only the self-hosted web fonts must load.
+  const selfHosted = fonts.filter((f) => !f.family.endsWith(" Fallback"));
+  expect(selfHosted.filter((f) => f.status === "error"), JSON.stringify(fonts)).toEqual([]);
   expect(fonts.some((f) => f.status === "loaded")).toBeTruthy();
 });
 

@@ -66,7 +66,9 @@ jobs:
         run: go build ./...
 
       - name: Tests (unit, integration, API, concurrency) with race detector
-        run: go test -race -count=1 -coverprofile=coverage.out ./...
+        # -coverpkg counts code exercised by other packages' tests too (the API
+        # tests in internal/server drive most modules end to end).
+        run: go test -race -count=1 -coverpkg=./internal/...,./cmd/... -coverprofile=coverage.out ./...
 
       - name: Coverage summary
         run: go tool cover -func=coverage.out | tail -1
