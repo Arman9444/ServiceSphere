@@ -925,3 +925,55 @@ func TestPaymentWebhookSignatures(t *testing.T) {
 		t.Fatalf("ignored webhook not recorded: %q %v", errText, err)
 	}
 }
+
+func TestAccessTokenErrors(t *testing.T) {
+	e := newEnv(t)
+	uid := e.fx.User("customer")
+	c := e.login(uid)
+	var me struct {
+		SessionID uuid.UUID `json:"session_id"`
+	}
+	st, body := c.do("GET", "/auth/me", nil)
+	decode(t, http.StatusOK, st, body, &me)
+	p := auth.Principal{UserID: uid, Role: auth.RoleCustomer, SessionID: me.SessionID}
+
+	bearer := func(tok string) (int, []byte) {
+		req, _ := http.NewRequest("GET", e.srv.URL+"/api/v1/me/profile", nil)
+		req.Header.Set("Authorization", "Bearer "+tok)
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		out, _ := io.ReadAll(res.Body)
+		return res.StatusCode, out
+	}
+	valid, _, err := auth.NewTokenIssuer(e.app.Cfg.JWTSecret, time.Minute).Issue(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st, body := bearer(valid); st != http.StatusOK {
+		t.Fatalf("valid bearer token = %d %s", st, body)
+	}
+	// Expired: clients refresh on this code.
+	expired, _, _ := auth.NewTokenIssuer(e.app.Cfg.JWTSecret, -time.Minute).Issue(p)
+	if st, body := bearer(expired); st != http.StatusUnauthorized || errCode(body) != "token_expired" {
+		t.Fatalf("expired token = %d %s, want 401 token_expired", st, body)
+	}
+	// Signed with another key, or tampered: invalid, never expired.
+	forged, _, _ := auth.NewTokenIssuer("another-secret-another-secret-another-secret", time.Minute).Issue(p)
+	if st, body := bearer(forged); st != http.StatusUnauthorized || errCode(body) != "token_invalid" {
+		t.Fatalf("forged token = %d %s, want 401 token_invalid", st, body)
+	}
+	if st, body := bearer(valid[:len(valid)-2] + "xx"); st != http.StatusUnauthorized || errCode(body) != "token_invalid" {
+		t.Fatalf("tampered token = %d %s, want 401 token_invalid", st, body)
+	}
+	// A valid token for a revoked session is refused.
+	st, body = c.do("POST", "/auth/logout", map[string]any{})
+	if st != http.StatusNoContent && st != http.StatusOK {
+		t.Fatalf("logout = %d %s", st, body)
+	}
+	if st, body := bearer(valid); st != http.StatusUnauthorized || errCode(body) != "session_revoked" {
+		t.Fatalf("token of a logged-out session = %d %s, want 401 session_revoked", st, body)
+	}
+}

@@ -67,7 +67,7 @@ func (t *TokenIssuer) Verify(raw string) (Principal, error) {
 		jwt.WithTimeFunc(t.now),
 	)
 	if err != nil || !tok.Valid {
-		return Principal{}, fmt.Errorf("%w: %v", ErrInvalidToken, err)
+		return Principal{}, fmt.Errorf("%w: %w", ErrInvalidToken, err)
 	}
 	uid, err := uuid.Parse(claims.Subject)
 	if err != nil {

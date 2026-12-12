@@ -2,9 +2,12 @@ package auth
 
 import (
 	"crypto/subtle"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
+
+	"github.com/golang-jwt/jwt/v5"
 
 	"github.com/Arman9444/ServiceSphere/internal/platform/apperr"
 	"github.com/Arman9444/ServiceSphere/internal/platform/httpx"
@@ -45,8 +48,12 @@ func (m *Middleware) authenticate(r *http.Request) (Principal, bool, error) {
 		return Principal{}, false, nil
 	}
 	p, err := m.tokens.Verify(raw)
+	if errors.Is(err, jwt.ErrTokenExpired) {
+		// Clients refresh once on this code and retry (see docs/api/API_CONTRACT.md).
+		return Principal{}, false, apperr.New(apperr.KindUnauthorized, "token_expired", "Your session has expired. Please sign in again.")
+	}
 	if err != nil {
-		return Principal{}, false, apperr.New(apperr.KindUnauthorized, "token_invalid", "Your session has expired. Please sign in again.")
+		return Principal{}, false, apperr.New(apperr.KindUnauthorized, "token_invalid", "Your session is not valid. Please sign in again.")
 	}
 	active, err := m.svc.SessionActive(r.Context(), p.SessionID)
 	if err != nil {
