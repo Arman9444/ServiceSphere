@@ -2,4 +2,6656 @@ openapi: 3.1.0
 info:
   title: ServiceSphere API
   version: 1.0.0
-paths: {}
+  description: "AI-powered service booking platform. Generated from the live router and Go types by internal/server/openapi_test.go — do not edit by hand.\n\nResponses are wrapped: `{\"data\": ...}` (lists add `\"meta\": {page, page_size, total}`); errors are `{\"error\": {code, message, fields, request_id}}`.\n\nAuthentication: browsers use HttpOnly cookies (ss_access, ss_refresh) plus the double-submit CSRF header X-CSRF-Token = ss_csrf cookie on writes. Other clients may send `Authorization: Bearer \u003caccess_token\u003e` (no CSRF needed) and `X-Client: api` on login to receive the refresh token in the body.\n\nEvery AI response carries `engine`: `llm` when a model provider answered, `baseline` when the deterministic fallback did."
+servers:
+  - url: "http://localhost:8080"
+    description: local development
+tags:
+  - name: Admin · ai
+  - name: Admin · announcements
+  - name: Admin · audit logs
+  - name: Admin · bookings
+  - name: Admin · categories
+  - name: Admin · dashboard
+  - name: Admin · disputes
+  - name: Admin · forecast
+  - name: Admin · fraud
+  - name: Admin · jobs
+  - name: Admin · knowledge
+  - name: Admin · payments
+  - name: Admin · providers
+  - name: Admin · refunds
+  - name: Admin · reviews
+  - name: Admin · services
+  - name: Admin · system
+  - name: Admin · tickets
+  - name: Admin · users
+  - name: Admin · verifications
+  - name: Assistant
+  - name: Auth
+  - name: Bookings
+  - name: Discovery
+  - name: "Help \u0026 announcements"
+  - name: Me
+  - name: Payments
+  - name: Platform
+  - name: Provider workspace
+  - name: Reviews
+  - name: Support
+security:
+  - cookieAuth: []
+  - bearerAuth: []
+paths:
+  /api/v1/admin/ai/eval:
+    get:
+      tags: [Admin · ai]
+      summary: Latest AI evaluation report
+      description: "Requires role: admin."
+      operationId: getAdminAiEval
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Report"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Admin · ai]
+      summary: Run the AI evaluation suites now
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminAiEval
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Report"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/ai/overview:
+    get:
+      tags: [Admin · ai]
+      summary: "AI usage, costs, providers, sentiment, tool calls, latest eval"
+      description: "Requires role: admin."
+      operationId: getAdminAiOverview
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Overview"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/ai/settings:
+    get:
+      tags: [Admin · ai]
+      summary: "AI feature switches, quotas and budgets"
+      description: "Requires role: admin."
+      operationId: getAdminAiSettings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SettingsView"
+        default:
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [Admin · ai]
+      summary: "Update AI settings (validated, audited)"
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: putAdminAiSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SettingsView"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/announcements:
+    get:
+      tags: [Admin · announcements]
+      summary: Announcements
+      description: "Requires role: admin."
+      operationId: getAdminAnnouncements
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Announcement"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Admin · announcements]
+      summary: Create an announcement
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminAnnouncements
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnouncementInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Announcement"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/announcements/{id}":
+    delete:
+      tags: [Admin · announcements]
+      summary: Delete an announcement
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: deleteAdminAnnouncementsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Admin · announcements]
+      summary: Update an announcement
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: patchAdminAnnouncementsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnouncementInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Announcement"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/audit-logs:
+    get:
+      tags: [Admin · audit logs]
+      summary: Audit log
+      description: "Requires role: admin."
+      operationId: getAdminAuditLogs
+      parameters:
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: entity_type
+          in: query
+          schema:
+            type: string
+        - name: entity_id
+          in: query
+          schema:
+            type: string
+        - name: actor_id
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Log"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/bookings:
+    get:
+      tags: [Admin · bookings]
+      summary: All bookings
+      description: "Requires role: admin."
+      operationId: getAdminBookings
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Booking"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/categories:
+    get:
+      tags: [Admin · categories]
+      summary: All categories including inactive
+      description: "Requires role: admin."
+      operationId: getAdminCategories
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Admin · categories]
+      summary: Create a category
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminCategories
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Category"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/categories/{id}":
+    delete:
+      tags: [Admin · categories]
+      summary: Delete a category
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: deleteAdminCategoriesId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [Admin · categories]
+      summary: Update a category
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: putAdminCategoriesId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/dashboard:
+    get:
+      tags: [Admin · dashboard]
+      summary: Platform KPIs
+      description: "Requires role: admin."
+      operationId: getAdminDashboard
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AdminDashboard"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/disputes:
+    get:
+      tags: [Admin · disputes]
+      summary: Disputes
+      description: "Requires role: admin."
+      operationId: getAdminDisputes
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Dispute"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/disputes/{id}":
+    get:
+      tags: [Admin · disputes]
+      summary: Dispute with AI brief (advisory)
+      description: "Requires role: admin."
+      operationId: getAdminDisputesId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Dispute"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/disputes/{id}/resolution":
+    post:
+      tags: [Admin · disputes]
+      summary: Decide a dispute (the only path to a dispute refund)
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminDisputesIdResolution
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolveInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Dispute"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/disputes/{id}/review":
+    post:
+      tags: [Admin · disputes]
+      summary: Mark under review
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminDisputesIdReview
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Dispute"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/forecast:
+    get:
+      tags: [Admin · forecast]
+      summary: Platform demand forecast
+      description: "Requires role: admin."
+      operationId: getAdminForecast
+      parameters:
+        - name: weeks
+          in: query
+          schema:
+            type: integer
+          description: horizon 1-26
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PlatformForecast"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/fraud/flags:
+    get:
+      tags: [Admin · fraud]
+      summary: Fraud/anomaly flags (explainable rules)
+      description: "Requires role: admin."
+      operationId: getAdminFraudFlags
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+          description: "open (default) | dismissed | confirmed | all"
+        - name: severity
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Flag"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/fraud/flags/{id}":
+    patch:
+      tags: [Admin · fraud]
+      summary: Dismiss or confirm a flag (note required; never changes the account)
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: patchAdminFraudFlagsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+                status:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Flag"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/fraud/rules:
+    get:
+      tags: [Admin · fraud]
+      summary: Rule catalogue
+      description: "Requires role: admin."
+      operationId: getAdminFraudRules
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Rule"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/fraud/scan:
+    post:
+      tags: [Admin · fraud]
+      summary: Queue a fraud scan
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminFraudScan
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      job_id:
+                        type: integer
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/jobs:
+    get:
+      tags: [Admin · jobs]
+      summary: Background jobs
+      description: "Requires role: admin."
+      operationId: getAdminJobs
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+          description: "pending | running | done | failed | dead"
+        - name: kind
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Job"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/jobs/{id}/retry":
+    post:
+      tags: [Admin · jobs]
+      summary: Re-queue a failed or dead job
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminJobsIdRetry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      status:
+                        type: string
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/knowledge/documents:
+    get:
+      tags: [Admin · knowledge]
+      summary: Knowledge base documents
+      description: "Requires role: admin."
+      operationId: getAdminKnowledgeDocuments
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Document"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Admin · knowledge]
+      summary: Add a document (chunked and embedded)
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminKnowledgeDocuments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Document"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/knowledge/documents/{id}":
+    delete:
+      tags: [Admin · knowledge]
+      summary: Delete a document
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: deleteAdminKnowledgeDocumentsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+    get:
+      tags: [Admin · knowledge]
+      summary: Document
+      description: "Requires role: admin."
+      operationId: getAdminKnowledgeDocumentsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Document"
+        default:
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [Admin · knowledge]
+      summary: Update a document (built-in documents are read-only)
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: putAdminKnowledgeDocumentsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Document"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/knowledge/documents/{id}/reindex":
+    post:
+      tags: [Admin · knowledge]
+      summary: Re-chunk and re-embed one document
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminKnowledgeDocumentsIdReindex
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Document"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/knowledge/reindex:
+    post:
+      tags: [Admin · knowledge]
+      summary: Re-index all documents
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminKnowledgeReindex
+      responses:
+        "202":
+          description: Accepted
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/knowledge/search:
+    post:
+      tags: [Admin · knowledge]
+      summary: "Debug retrieval: passages and coverage for a query"
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminKnowledgeSearch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query:
+                  type: string
+                role:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      coverage:
+                        type: number
+                      passages:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Passage"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/payments:
+    get:
+      tags: [Admin · payments]
+      summary: Payments
+      description: "Requires role: admin."
+      operationId: getAdminPayments
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Payment"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/providers/{id}/verification":
+    post:
+      tags: [Admin · providers]
+      summary: Approve or reject a provider
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminProvidersIdVerification
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                decision:
+                  type: string
+                note:
+                  type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/refunds:
+    get:
+      tags: [Admin · refunds]
+      summary: Refunds
+      description: "Requires role: admin."
+      operationId: getAdminRefunds
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Refund"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/refunds/{id}/decision":
+    post:
+      tags: [Admin · refunds]
+      summary: Approve or reject a refund request (human decision)
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminRefundsIdDecision
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                approve:
+                  type: boolean
+                note:
+                  type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/reviews:
+    get:
+      tags: [Admin · reviews]
+      summary: Reviews for moderation
+      description: "Requires role: admin."
+      operationId: getAdminReviews
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: reported
+          in: query
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Review"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/reviews/{id}/moderation":
+    patch:
+      tags: [Admin · reviews]
+      summary: Hide or restore a review
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: patchAdminReviewsIdModeration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+                status:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Review"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/services:
+    get:
+      tags: [Admin · services]
+      summary: All services
+      description: "Requires role: admin."
+      operationId: getAdminServices
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Listing"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/services/{id}/moderation":
+    patch:
+      tags: [Admin · services]
+      summary: "Approve, reject or suspend a service"
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: patchAdminServicesIdModeration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+                status:
+                  type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/system:
+    get:
+      tags: [Admin · system]
+      summary: "Database pool, queue, outbox lag, Redis, AI providers"
+      description: "Requires role: admin."
+      operationId: getAdminSystem
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    description: see the handler for the exact shape
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/tickets:
+    get:
+      tags: [Admin · tickets]
+      summary: Support queue
+      description: "Requires role: admin."
+      operationId: getAdminTickets
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: urgency
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Ticket"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/tickets/{id}":
+    get:
+      tags: [Admin · tickets]
+      summary: Ticket with internal notes and AI triage panel
+      description: "Requires role: admin."
+      operationId: getAdminTicketsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        default:
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Admin · tickets]
+      summary: "Correct triage, assign/unassign, change status"
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: patchAdminTicketsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/tickets/{id}/messages":
+    post:
+      tags: [Admin · tickets]
+      summary: Reply or add an internal note
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminTicketsIdMessages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                internal:
+                  type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/tickets/{id}/suggest-reply":
+    post:
+      tags: [Admin · tickets]
+      summary: AI draft reply for staff to edit (never sent automatically)
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAdminTicketsIdSuggestReply
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Draft"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/users:
+    get:
+      tags: [Admin · users]
+      summary: Users
+      description: "Requires role: admin."
+      operationId: getAdminUsers
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminUser"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/users/{id}":
+    get:
+      tags: [Admin · users]
+      summary: User details
+      description: "Requires role: admin."
+      operationId: getAdminUsersId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AdminUser"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/users/{id}/status":
+    patch:
+      tags: [Admin · users]
+      summary: Suspend or reactivate a user (audited)
+      description: "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: patchAdminUsersIdStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                status:
+                  type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/admin/verifications:
+    get:
+      tags: [Admin · verifications]
+      summary: Provider verification queue
+      description: "Requires role: admin."
+      operationId: getAdminVerifications
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PendingProvider"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/admin/verifications/documents/{id}/file":
+    get:
+      tags: [Admin · verifications]
+      summary: Download a verification document
+      description: "Requires role: admin."
+      operationId: getAdminVerificationsDocumentsIdFile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+  /api/v1/announcements:
+    get:
+      tags: ["Help \u0026 announcements"]
+      summary: Active announcements for my role
+      operationId: getAnnouncements
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Announcement"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/docs:
+    get:
+      tags: [Platform]
+      summary: Interactive API documentation (HTML)
+      operationId: getApiDocs
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+      security: []
+  /api/openapi.yaml:
+    get:
+      tags: [Platform]
+      summary: This OpenAPI document
+      operationId: getApiOpenapiYaml
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+      security: []
+  "/api/v1/assistant/actions/{id}/cancel":
+    post:
+      tags: [Assistant]
+      summary: Discard a proposed action
+      description: "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAssistantActionsIdCancel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/assistant/actions/{id}/confirm":
+    post:
+      tags: [Assistant]
+      summary: Confirm a proposed action (exactly once; re-validated by the booking engine)
+      description: "Requires role: customer. 409 action_already_confirmed / action_expired / slot_unavailable. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAssistantActionsIdConfirm
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ActionResult"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/assistant/conversations:
+    get:
+      tags: [Assistant]
+      summary: My assistant conversations
+      description: "Requires role: customer."
+      operationId: getAssistantConversations
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Conversation"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Assistant]
+      summary: Start a conversation
+      description: "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAssistantConversations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Conversation"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/assistant/conversations/{id}":
+    delete:
+      tags: [Assistant]
+      summary: Delete a conversation
+      description: "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: deleteAssistantConversationsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+    get:
+      tags: [Assistant]
+      summary: Conversation with messages
+      description: "Requires role: customer."
+      operationId: getAssistantConversationsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Conversation"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/assistant/conversations/{id}/messages":
+    post:
+      tags: [Assistant]
+      summary: "Send a message (JSON, or server-sent events with Accept: text/event-stream)"
+      description: "Requires role: customer. SSE events: meta, tool, token, card, action, done, error. Bookings and cancellations are only proposed as actions; nothing changes until POST /assistant/actions/{id}/confirm. Rate limited. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postAssistantConversationsIdMessages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Reply"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/change-password:
+    post:
+      tags: [Auth]
+      summary: Change password (revokes other sessions)
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postAuthChangePassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                current_password:
+                  type: string
+                new_password:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      changed:
+                        type: boolean
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/csrf:
+    get:
+      tags: [Auth]
+      summary: Issue a CSRF token (double-submit cookie)
+      operationId: getAuthCsrf
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      csrf_token:
+                        type: string
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: "Request a password reset email (always 202, no account enumeration)"
+      operationId: postAuthForgotPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+      responses:
+        "202":
+          description: Accepted
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in
+      description: Same cookies as register. Repeated failures lock the account temporarily.
+      operationId: postAuthLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      refresh_token:
+                        type: string
+                      tokens:
+                        $ref: "#/components/schemas/TokenPair"
+                      user:
+                        $ref: "#/components/schemas/User"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: End the current session
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postAuthLogout
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/logout-all:
+    post:
+      tags: [Auth]
+      summary: End every session of this account
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postAuthLogoutAll
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      summary: Current user and session
+      description: Requires a signed-in user.
+      operationId: getAuthMe
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      session_id:
+                        type: string
+                        format: uuid
+                      user:
+                        $ref: "#/components/schemas/User"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate the refresh token and issue a new access token
+      description: Browsers send the ss_refresh cookie; API clients may send refresh_token in the body. Reusing a rotated token revokes the session.
+      operationId: postAuthRefresh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refresh_token:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/TokenPair"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a customer or provider account
+      description: "Sets the ss_access, ss_refresh (HttpOnly) and ss_csrf cookies. refresh_token is only included in the body when the request carries `X-Client: api`."
+      operationId: postAuthRegister
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      refresh_token:
+                        type: string
+                      tokens:
+                        $ref: "#/components/schemas/TokenPair"
+                      user:
+                        $ref: "#/components/schemas/User"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/auth/resend-verification:
+    post:
+      tags: [Auth]
+      summary: Send the verification email again
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postAuthResendVerification
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Set a new password with a reset token
+      operationId: postAuthResetPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                token:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      reset:
+                        type: boolean
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/auth/sessions:
+    get:
+      tags: [Auth]
+      summary: List active sessions
+      description: Requires a signed-in user.
+      operationId: getAuthSessions
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Session"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/auth/sessions/{id}":
+    delete:
+      tags: [Auth]
+      summary: Revoke another session
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: deleteAuthSessionsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/verify-email:
+    post:
+      tags: [Auth]
+      summary: Verify email with the token from the email
+      operationId: postAuthVerifyEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      verified:
+                        type: boolean
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/bookings:
+    get:
+      tags: [Bookings]
+      summary: "My bookings (customers: own; providers: received; admins: all)"
+      description: Requires a signed-in user.
+      operationId: getBookings
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+          description: comma-separated
+        - name: from
+          in: query
+          schema:
+            type: string
+          description: RFC 3339
+        - name: to
+          in: query
+          schema:
+            type: string
+          description: RFC 3339
+        - name: q
+          in: query
+          schema:
+            type: string
+          description: "reference, title or customer"
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Booking"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Bookings]
+      summary: Request a booking (customer)
+      description: "Requires role: customer. 409 slot_unavailable when the slot was taken (database exclusion constraint). Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postBookings
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Replaying the same key returns the first response; reusing it with a different body is rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Booking"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/bookings/{id}":
+    get:
+      tags: [Bookings]
+      summary: Booking details
+      description: Requires a signed-in user.
+      operationId: getBookingsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Booking"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/bookings/{id}/cancel":
+    post:
+      tags: [Bookings]
+      summary: Cancel (refund follows the published policy)
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postBookingsIdCancel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Booking"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/bookings/{id}/dispute":
+    post:
+      tags: [Bookings]
+      summary: Open a dispute (in progress or within 7 days of completion)
+      description: "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postBookingsIdDispute
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenDisputeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Dispute"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/bookings/{id}/history":
+    get:
+      tags: [Bookings]
+      summary: Status history
+      description: Requires a signed-in user.
+      operationId: getBookingsIdHistory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/HistoryEntry"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/bookings/{id}/invoice":
+    get:
+      tags: [Bookings]
+      summary: Invoice
+      description: Requires a signed-in user.
+      operationId: getBookingsIdInvoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Invoice"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/bookings/{id}/payments":
+    post:
+      tags: [Bookings]
+      summary: Start checkout for an accepted booking
+      description: "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postBookingsIdPayments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Replaying the same key returns the first response; reusing it with a different body is rejected.
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Payment"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/bookings/{id}/reschedule":
+    post:
+      tags: [Bookings]
+      summary: Reschedule a confirmed booking
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postBookingsIdReschedule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                starts_at:
+                  type: string
+                  format: date-time
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Booking"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/bookings/{id}/review":
+    post:
+      tags: [Bookings]
+      summary: Review a completed booking
+      description: "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postBookingsIdReview
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewCreateInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Review"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/bookings/{id}/status":
+    post:
+      tags: [Bookings]
+      summary: "Move a booking through the state machine (accept, reject, start, complete)"
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postBookingsIdStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                status:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Booking"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/categories:
+    get:
+      tags: [Discovery]
+      summary: Active service categories
+      operationId: getCategories
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/disputes:
+    get:
+      tags: [Support]
+      summary: "Disputes I'm part of"
+      description: Requires a signed-in user.
+      operationId: getDisputes
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Dispute"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/disputes/{id}":
+    get:
+      tags: [Support]
+      summary: Dispute details
+      description: Requires a signed-in user.
+      operationId: getDisputesId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Dispute"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/disputes/{id}/response":
+    post:
+      tags: [Support]
+      summary: "Provider's side of a dispute"
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postDisputesIdResponse
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Dispute"
+        default:
+          $ref: "#/components/responses/Error"
+  /healthz:
+    get:
+      tags: [Platform]
+      summary: Liveness probe
+      operationId: getHealthz
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/knowledge/ask:
+    post:
+      tags: ["Help \u0026 announcements"]
+      summary: Help-centre question answering with citations (RAG)
+      description: "Answers only from documents visible to the caller's role and cites them; found=false when the knowledge base does not cover the question. Rate limited."
+      operationId: postKnowledgeAsk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Answer"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/me/dashboard:
+    get:
+      tags: [Me]
+      summary: "Customer dashboard (bookings, spend, categories)"
+      description: "Requires role: customer."
+      operationId: getMeDashboard
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CustomerDashboard"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/me/delete-account:
+    post:
+      tags: [Me]
+      summary: Delete my account (password required; personal data anonymised)
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postMeDeleteAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/me/favorites:
+    get:
+      tags: [Me]
+      summary: My favourite services and providers
+      description: "Requires role: customer."
+      operationId: getMeFavorites
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Favorites"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/me/favorites/{kind}/{id}":
+    delete:
+      tags: [Me]
+      summary: Remove a favourite
+      description: "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: deleteMeFavoritesKindId
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [services, providers]
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [Me]
+      summary: "Add a favourite (kind = services | providers)"
+      description: "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: putMeFavoritesKindId
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [services, providers]
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/me/notifications:
+    get:
+      tags: [Me]
+      summary: My notifications
+      description: Requires a signed-in user.
+      operationId: getMeNotifications
+      parameters:
+        - name: unread
+          in: query
+          schema:
+            type: boolean
+          description: only unread
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Notification"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/me/notifications/read-all:
+    post:
+      tags: [Me]
+      summary: Mark all notifications read
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postMeNotificationsReadAll
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/me/notifications/stream:
+    get:
+      tags: [Me]
+      summary: Live notifications (server-sent events)
+      description: Requires a signed-in user.
+      operationId: getMeNotificationsStream
+      responses:
+        "200":
+          description: OK
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/me/notifications/{id}/read":
+    post:
+      tags: [Me]
+      summary: Mark one notification read
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postMeNotificationsIdRead
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/me/profile:
+    get:
+      tags: [Me]
+      summary: My profile
+      description: Requires a signed-in user.
+      operationId: getMeProfile
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/UserProfile"
+        default:
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Me]
+      summary: Update my profile
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: patchMeProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/UserProfile"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/me/reviews:
+    get:
+      tags: [Me]
+      summary: Reviews I wrote
+      description: "Requires role: customer."
+      operationId: getMeReviews
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Review"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/me/search-history:
+    delete:
+      tags: [Me]
+      summary: Clear my search history
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: deleteMeSearchHistory
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+    get:
+      tags: [Me]
+      summary: My recent searches
+      description: Requires a signed-in user.
+      operationId: getMeSearchHistory
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    description: see the handler for the exact shape
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/meta:
+    get:
+      tags: [Platform]
+      summary: "Public platform metadata (version, feature flags, AI engine)"
+      description: Requires a signed-in user.
+      operationId: getMeta
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    description: see the handler for the exact shape
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/payments:
+    get:
+      tags: [Payments]
+      summary: My payments
+      description: Requires a signed-in user.
+      operationId: getPayments
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Payment"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/payments/sandbox/sessions/{session}":
+    get:
+      tags: [Payments]
+      summary: Sandbox checkout session (test PSP)
+      description: Requires a signed-in user.
+      operationId: getPaymentsSandboxSessionsSession
+      parameters:
+        - name: session
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SandboxSession"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/payments/sandbox/sessions/{session}/complete":
+    post:
+      tags: [Payments]
+      summary: Finish sandbox checkout; the signed webhook is delivered asynchronously
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postPaymentsSandboxSessionsSessionComplete
+      parameters:
+        - name: session
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                outcome:
+                  type: string
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/payments/{id}":
+    get:
+      tags: [Payments]
+      summary: Payment details
+      description: Requires a signed-in user.
+      operationId: getPaymentsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Payment"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/ai/service-description:
+    post:
+      tags: [Provider workspace]
+      summary: Draft a service description from given facts (never adds qualifications)
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postProviderAiServiceDescription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Input"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Output"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/analytics:
+    get:
+      tags: [Provider workspace]
+      summary: "History, forecast (kept separate from actuals) and backtest"
+      description: "Requires role: provider."
+      operationId: getProviderAnalytics
+      parameters:
+        - name: weeks
+          in: query
+          schema:
+            type: integer
+          description: history window
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ProviderAnalytics"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/availability:
+    get:
+      tags: [Provider workspace]
+      summary: Weekly hours and exceptions
+      description: "Requires role: provider."
+      operationId: getProviderAvailability
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      exceptions:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Exception"
+                      rules:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/WeeklyRule"
+        default:
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [Provider workspace]
+      summary: Replace weekly hours
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: putProviderAvailability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rules:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/WeeklyRule"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      rules:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/WeeklyRule"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/availability/exceptions:
+    post:
+      tags: [Provider workspace]
+      summary: Add a day off / special hours
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postProviderAvailabilityExceptions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Exception"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Exception"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/provider/availability/exceptions/{id}":
+    delete:
+      tags: [Provider workspace]
+      summary: Remove an exception
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: deleteProviderAvailabilityExceptionsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/dashboard:
+    get:
+      tags: [Provider workspace]
+      summary: Provider dashboard KPIs
+      description: "Requires role: provider."
+      operationId: getProviderDashboard
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ProviderDashboard"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/earnings:
+    get:
+      tags: [Provider workspace]
+      summary: Earnings (net of platform fee)
+      description: "Requires role: provider."
+      operationId: getProviderEarnings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Earnings"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/insights:
+    get:
+      tags: [Provider workspace]
+      summary: Business insights from my own data (AI or baseline rules)
+      description: "Requires role: provider."
+      operationId: getProviderInsights
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/BizaiReport"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/insights/ask:
+    post:
+      tags: [Provider workspace]
+      summary: Ask a question about my business (answers grounded in computed facts)
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postProviderInsightsAsk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/BizaiAnswer"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/profile:
+    get:
+      tags: [Provider workspace]
+      summary: My provider profile
+      description: "Requires role: provider."
+      operationId: getProviderProfile
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Profile"
+        default:
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Provider workspace]
+      summary: Update my provider profile
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: patchProviderProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProviderUpdateInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Profile"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/reviews:
+    get:
+      tags: [Provider workspace]
+      summary: Reviews of my business
+      description: "Requires role: provider."
+      operationId: getProviderReviews
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Review"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/services:
+    get:
+      tags: [Provider workspace]
+      summary: My services
+      description: "Requires role: provider."
+      operationId: getProviderServices
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Listing"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Provider workspace]
+      summary: Create a service (draft until submitted)
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postProviderServices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListingInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Listing"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/provider/services/{id}":
+    delete:
+      tags: [Provider workspace]
+      summary: Delete a service
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: deleteProviderServicesId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+    get:
+      tags: [Provider workspace]
+      summary: One of my services
+      description: "Requires role: provider."
+      operationId: getProviderServicesId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Listing"
+        default:
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Provider workspace]
+      summary: Update a service
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: patchProviderServicesId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListingInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Listing"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/provider/services/{id}/images":
+    post:
+      tags: [Provider workspace]
+      summary: "Upload an image (multipart: file, alt)"
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postProviderServicesIdImages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Image"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/provider/services/{id}/images/{imageId}":
+    delete:
+      tags: [Provider workspace]
+      summary: Delete an image
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: deleteProviderServicesIdImagesImageId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: imageId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/provider/verification:
+    get:
+      tags: [Provider workspace]
+      summary: My verification documents
+      description: "Requires role: provider."
+      operationId: getProviderVerification
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProviderDocument"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Provider workspace]
+      summary: "Upload a verification document (multipart: type, file)"
+      description: "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie."
+      operationId: postProviderVerification
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ProviderDocument"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/provider/verification/{id}/file":
+    get:
+      tags: [Provider workspace]
+      summary: Download my document
+      description: "Requires role: provider."
+      operationId: getProviderVerificationIdFile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+  /api/v1/providers:
+    get:
+      tags: [Discovery]
+      summary: Browse providers
+      operationId: getProviders
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: min_rating
+          in: query
+          schema:
+            type: number
+        - name: sort
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Profile"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/providers/compare:
+    get:
+      tags: [Discovery]
+      summary: Compare providers side by side
+      operationId: getProvidersCompare
+      parameters:
+        - name: ids
+          in: query
+          schema:
+            type: string
+          description: comma-separated provider ids (2-4)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Profile"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  "/api/v1/providers/{idOrSlug}":
+    get:
+      tags: [Discovery]
+      summary: Provider profile
+      operationId: getProvidersIdOrSlug
+      parameters:
+        - name: idOrSlug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Profile"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  "/api/v1/providers/{id}/availability":
+    get:
+      tags: [Discovery]
+      summary: Provider weekly hours
+      operationId: getProvidersIdAvailability
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      rules:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/WeeklyRule"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  "/api/v1/providers/{id}/review-insights":
+    get:
+      tags: [Discovery]
+      summary: "Review analysis: sentiment, aspects, strengths/weaknesses (AI or baseline)"
+      operationId: getProvidersIdReviewInsights
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Insights"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  "/api/v1/providers/{id}/reviews":
+    get:
+      tags: [Discovery]
+      summary: Reviews of a provider
+      operationId: getProvidersIdReviews
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Review"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /readyz:
+    get:
+      tags: [Platform]
+      summary: Readiness probe (database reachable)
+      operationId: getReadyz
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/recommendations:
+    get:
+      tags: [Discovery]
+      summary: "Recommendations with reasons (hybrid: content, collaborative, popularity)"
+      operationId: getRecommendations
+      parameters:
+        - name: service_id
+          in: query
+          schema:
+            type: string
+          description: similar to this service
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Item"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/recommendations/events:
+    post:
+      tags: [Discovery]
+      summary: Record a view/click for recommendations
+      operationId: postRecommendationsEvents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                event:
+                  type: string
+                service_id:
+                  type: string
+                  format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  "/api/v1/reviews/{id}/report":
+    post:
+      tags: [Reviews]
+      summary: Report a review for moderation
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postReviewsIdReport
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/reviews/{id}/response":
+    post:
+      tags: [Reviews]
+      summary: "Provider's public reply to a review"
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postReviewsIdResponse
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Review"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/search/suggest:
+    get:
+      tags: [Discovery]
+      summary: Autocomplete suggestions
+      operationId: getSearchSuggest
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Suggestions"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/services:
+    get:
+      tags: [Discovery]
+      summary: "Hybrid search (keywords + semantic vectors, fused with RRF)"
+      description: "meta also carries the parsed understanding of the query, the engine and whether filters were relaxed."
+      operationId: getServices
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+          description: "free text, English or Bangla, e.g. 'AC not cooling in Mirpur under 2000 taka'"
+        - name: category
+          in: query
+          schema:
+            type: string
+          description: category slug
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: location_type
+          in: query
+          schema:
+            type: string
+          description: "on_site | in_store | remote"
+        - name: min_price_cents
+          in: query
+          schema:
+            type: integer
+          description: poisha
+        - name: max_price_cents
+          in: query
+          schema:
+            type: integer
+          description: poisha
+        - name: min_rating
+          in: query
+          schema:
+            type: number
+          description: 0-5
+        - name: provider_id
+          in: query
+          schema:
+            type: string
+          description: uuid
+        - name: sort
+          in: query
+          schema:
+            type: string
+          description: "relevance | popular | rating | price_asc | price_desc | newest"
+        - name: mode
+          in: query
+          schema:
+            type: string
+          description: "hybrid (default) | keyword | semantic"
+        - name: infer
+          in: query
+          schema:
+            type: boolean
+          description: false disables filter inference from the text
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Result"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  "/api/v1/services/{idOrSlug}":
+    get:
+      tags: [Discovery]
+      summary: Service details
+      operationId: getServicesIdOrSlug
+      parameters:
+        - name: idOrSlug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Listing"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  "/api/v1/services/{id}/next-available":
+    get:
+      tags: [Discovery]
+      summary: Next days with open slots
+      operationId: getServicesIdNextAvailable
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: days
+          in: query
+          schema:
+            type: integer
+          description: look-ahead window
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DaySlots"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  "/api/v1/services/{id}/reviews":
+    get:
+      tags: [Discovery]
+      summary: Reviews of a service
+      operationId: getServicesIdReviews
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: sort
+          in: query
+          schema:
+            type: string
+          description: "newest | helpful | rating"
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Review"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  "/api/v1/services/{id}/slots":
+    get:
+      tags: [Discovery]
+      summary: Bookable slots for one day (deterministic availability engine)
+      operationId: getServicesIdSlots
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: query
+          schema:
+            type: string
+          description: "YYYY-MM-DD in the provider's timezone"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/DaySlots"
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+  /api/v1/support/tickets:
+    get:
+      tags: [Support]
+      summary: My tickets
+      description: Requires a signed-in user.
+      operationId: getSupportTickets
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+          description: 1-based page number
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+          description: items per page (max 100)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Ticket"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Support]
+      summary: "Open a support ticket (AI triage: category, urgency, duplicates)"
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postSupportTickets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTicketInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/support/tickets/{id}":
+    get:
+      tags: [Support]
+      summary: Ticket thread (staff-only notes hidden)
+      description: Requires a signed-in user.
+      operationId: getSupportTicketsId
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        default:
+          $ref: "#/components/responses/Error"
+  "/api/v1/support/tickets/{id}/messages":
+    post:
+      tags: [Support]
+      summary: Reply on my ticket
+      description: Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.
+      operationId: postSupportTicketsIdMessages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        default:
+          $ref: "#/components/responses/Error"
+  "/uploads/{file}":
+    get:
+      tags: [Platform]
+      summary: Public uploaded files (service images)
+      operationId: getUploads
+      parameters:
+        - name: file
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+      security: []
+    head:
+      tags: [Platform]
+      summary: Public uploaded file headers
+      operationId: headUploads
+      parameters:
+        - name: file
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+      security: []
+  "/api/v1/webhooks/payments/{gateway}":
+    post:
+      tags: [Payments]
+      summary: "Payment gateway webhook (HMAC-signed, deduplicated)"
+      description: Signature in X-Sandbox-Signature (sandbox) or Stripe-Signature (stripe). Invalid or stale signatures get 401.
+      operationId: postWebhooksPaymentsGateway
+      parameters:
+        - name: gateway
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [sandbox, stripe]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      received:
+                        type: boolean
+        default:
+          $ref: "#/components/responses/Error"
+      security: []
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ss_access
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Error:
+      description: "Error (400 validation, 401, 403, 404, 409 conflict, 422, 429 rate limited, 5xx)"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              description: "stable machine-readable code, e.g. slot_unavailable"
+            message:
+              type: string
+            fields:
+              type: object
+              additionalProperties:
+                type: string
+              description: validation errors by field
+            request_id:
+              type: string
+    PageMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+    Action:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        summary:
+          type: string
+        params:
+          type: object
+          additionalProperties:
+            description: any JSON value
+        status:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+    ActionResult:
+      type: object
+      properties:
+        status:
+          type: string
+        kind:
+          type: string
+        result:
+          anyOf:
+            - $ref: "#/components/schemas/Booking"
+            - type: "null"
+    AdminDashboard:
+      type: object
+      properties:
+        kpis:
+          type: object
+          additionalProperties:
+            description: any JSON value
+        gmv_series:
+          type: array
+          items:
+            $ref: "#/components/schemas/DateAmount"
+        bookings_by_status:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatusCount"
+        top_categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryStat"
+        signups_series:
+          type: array
+          items:
+            $ref: "#/components/schemas/SignupPoint"
+    AdminUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        full_name:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        email_verified:
+          type: boolean
+        last_login_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        booking_count:
+          type: integer
+        open_flags:
+          type: integer
+    Analysis:
+      type: object
+      properties:
+        sentiment:
+          type: string
+        score:
+          type: number
+        aspects:
+          type: array
+          items:
+            $ref: "#/components/schemas/AspectSentiment"
+        topics:
+          type: array
+          items:
+            type: string
+        is_complaint:
+          type: boolean
+        summary:
+          type: string
+        engine:
+          type: string
+        model:
+          type: string
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        body:
+          type: string
+        audience:
+          type: string
+        is_active:
+          type: boolean
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    AnnouncementInput:
+      type: object
+      properties:
+        title:
+          type: [string, "null"]
+        body:
+          type: [string, "null"]
+        audience:
+          type: [string, "null"]
+        is_active:
+          type: [boolean, "null"]
+        starts_at:
+          type: [string, "null"]
+          format: date-time
+        ends_at:
+          type: [string, "null"]
+          format: date-time
+    Answer:
+      type: object
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+        found:
+          type: boolean
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Source"
+        engine:
+          type: string
+        language:
+          type: string
+    AspectSentiment:
+      type: object
+      properties:
+        aspect:
+          type: string
+        sentiment:
+          type: string
+        score:
+          type: number
+        evidence:
+          type: string
+    AspectStat:
+      type: object
+      properties:
+        aspect:
+          type: string
+        score:
+          type: number
+        mentions:
+          type: integer
+        label:
+          type: string
+    AssistantMessage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+        content:
+          type: string
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/Card"
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Action"
+        engine:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    Backtest:
+      type: object
+      properties:
+        metric:
+          type: string
+        holdout_weeks:
+          type: integer
+        error:
+          type: number
+        baseline:
+          type: string
+        baseline_error:
+          type: number
+        beats_baseline:
+          type: boolean
+    BizaiAnswer:
+      type: object
+      properties:
+        engine:
+          type: string
+        answer:
+          type: string
+        facts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fact"
+        tools_used:
+          type: array
+          items:
+            type: string
+    BizaiReport:
+      type: object
+      properties:
+        engine:
+          type: string
+        generated_at:
+          type: string
+          format: date-time
+        insights:
+          type: array
+          items:
+            $ref: "#/components/schemas/Insight"
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        customer_id:
+          type: string
+          format: uuid
+        customer_name:
+          type: string
+        customer_phone:
+          type: [string, "null"]
+        provider_id:
+          type: string
+          format: uuid
+        provider_name:
+          type: string
+        service_id:
+          type: string
+          format: uuid
+        service_title:
+          type: string
+        category_name:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+        status:
+          type: string
+        price_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        platform_fee_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        currency:
+          type: string
+        customer_notes:
+          type: string
+        address:
+          type: string
+        source:
+          type: string
+        cancellation_reason:
+          type: [string, "null"]
+        payment_status:
+          type: [string, "null"]
+        has_review:
+          type: boolean
+        allowed_actions:
+          type: array
+          items:
+            type: string
+        accepted_at:
+          type: [string, "null"]
+          format: date-time
+        confirmed_at:
+          type: [string, "null"]
+          format: date-time
+        completed_at:
+          type: [string, "null"]
+          format: date-time
+        cancelled_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    Brief:
+      type: object
+      properties:
+        summary:
+          type: string
+        evidence:
+          type: array
+          items:
+            type: string
+        advisory:
+          type: string
+        engine:
+          type: string
+    Card:
+      type: object
+      properties:
+        type:
+          type: string
+        data:
+          description: any JSON value
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        parent_id:
+          type: [string, "null"]
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        name_bn:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        keywords:
+          type: array
+          items:
+            type: string
+        sort_order:
+          type: integer
+        is_active:
+          type: boolean
+        service_count:
+          type: integer
+    CategoryForecast:
+      type: object
+      properties:
+        category:
+          type: string
+        next_week_bookings:
+          type: number
+        lower:
+          type: number
+        upper:
+          type: number
+    CategoryInput:
+      type: object
+      properties:
+        parent_id:
+          type: [string, "null"]
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        name_bn:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        keywords:
+          type: array
+          items:
+            type: string
+        sort_order:
+          type: integer
+        is_active:
+          type: [boolean, "null"]
+    CategoryStat:
+      type: object
+      properties:
+        name:
+          type: string
+        bookings:
+          type: integer
+        gmv_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+    Churn:
+      type: object
+      properties:
+        customer_name:
+          type: string
+        last_booking_at:
+          type: string
+          format: date-time
+        bookings:
+          type: integer
+        probability:
+          type: number
+        reason:
+          type: string
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        language:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantMessage"
+        last_message_at:
+          type: [string, "null"]
+          format: date-time
+    CreateInput:
+      type: object
+      properties:
+        service_id:
+          type: string
+          format: uuid
+        starts_at:
+          type: string
+          format: date-time
+        customer_notes:
+          type: string
+        address:
+          type: string
+    CreateTicketInput:
+      type: object
+      properties:
+        subject:
+          type: string
+        body:
+          type: string
+        booking_id:
+          type: [string, "null"]
+          format: uuid
+    CustomerDashboard:
+      type: object
+      properties:
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+        upcoming:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        spend_cents_total:
+          type: integer
+          format: int64
+        spend_by_month:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthAmount"
+        top_categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/NameCount"
+        pending_reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+    DateAmount:
+      type: object
+      properties:
+        date:
+          type: string
+        cents:
+          type: integer
+          format: int64
+    DaySlots:
+      type: object
+      properties:
+        date:
+          type: string
+        timezone:
+          type: string
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slot"
+    Dispute:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        booking_id:
+          type: string
+          format: uuid
+        booking_reference:
+          type: string
+        service_title:
+          type: string
+        customer_name:
+          type: string
+        provider_name:
+          type: string
+        amount_paid_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        reason:
+          type: string
+        details:
+          type: string
+        status:
+          type: string
+        resolution_note:
+          type: [string, "null"]
+        refund_id:
+          type: [string, "null"]
+          format: uuid
+        ticket_id:
+          type: [string, "null"]
+          format: uuid
+        provider_response:
+          type: [string, "null"]
+        created_at:
+          type: string
+          format: date-time
+        decided_at:
+          type: [string, "null"]
+          format: date-time
+        ai_brief:
+          anyOf:
+            - $ref: "#/components/schemas/Brief"
+            - type: "null"
+    Document:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        source:
+          type: string
+        visibility:
+          type: string
+        status:
+          type: string
+        chunk_count:
+          type: integer
+        error:
+          type: [string, "null"]
+        builtin:
+          type: boolean
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    DocumentInput:
+      type: object
+      properties:
+        title:
+          type: string
+        source:
+          type: string
+        visibility:
+          type: string
+        content:
+          type: string
+    Draft:
+      type: object
+      properties:
+        reply:
+          type: string
+        engine:
+          type: string
+    Duplicate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        subject:
+          type: string
+        similarity:
+          type: number
+    Earnings:
+      type: object
+      properties:
+        currency:
+          type: string
+        gross_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        platform_fees_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        refunded_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        net_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        pending_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Payment"
+    Exception:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+        kind:
+          type: string
+        start:
+          type: [string, "null"]
+        end:
+          type: [string, "null"]
+        reason:
+          type: string
+    Fact:
+      type: object
+      properties:
+        label:
+          type: string
+        value:
+          type: string
+    Favorites:
+      type: object
+      properties:
+        providers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Profile"
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/Listing"
+    FeatureUsage:
+      type: object
+      properties:
+        feature:
+          type: string
+        requests:
+          type: integer
+        llm:
+          type: integer
+        baseline:
+          type: integer
+        errors:
+          type: integer
+    Flag:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject_type:
+          type: string
+        subject_id:
+          type: string
+          format: uuid
+        subject_label:
+          type: string
+        rule:
+          type: string
+        severity:
+          type: string
+        score:
+          type: number
+        details:
+          type: object
+          additionalProperties:
+            description: any JSON value
+        status:
+          type: string
+        review_note:
+          type: [string, "null"]
+        reviewed_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    Forecast:
+      type: object
+      properties:
+        kind:
+          type: string
+        method:
+          type: string
+        horizon_weeks:
+          type: integer
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForecastPoint"
+        backtest:
+          anyOf:
+            - $ref: "#/components/schemas/Backtest"
+            - type: "null"
+        note:
+          type: string
+    ForecastPoint:
+      type: object
+      properties:
+        week_start:
+          type: string
+        bookings:
+          type: number
+        lower:
+          type: number
+        upper:
+          type: number
+        revenue_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+    HistoryEntry:
+      type: object
+      properties:
+        from_status:
+          type: [string, "null"]
+        to_status:
+          type: string
+        actor_role:
+          type: string
+        reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    Image:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        alt_text:
+          type: string
+    Input:
+      type: object
+      properties:
+        title:
+          type: string
+        category_id:
+          type: string
+          format: uuid
+        highlights:
+          type: array
+          items:
+            type: string
+        duration_minutes:
+          type: integer
+        price_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        location_type:
+          type: string
+        tone:
+          type: string
+        language:
+          type: string
+    Insight:
+      type: object
+      properties:
+        kind:
+          type: string
+        title:
+          type: string
+        detail:
+          type: string
+        metric:
+          type: string
+        value:
+          description: any JSON value
+        evidence:
+          type: array
+          items:
+            type: string
+    Insights:
+      type: object
+      properties:
+        engine:
+          type: string
+        rating_avg:
+          type: number
+        rating_count:
+          type: integer
+        distribution:
+          type: object
+          additionalProperties:
+            type: integer
+        sentiment:
+          type: object
+          additionalProperties:
+            type: integer
+        aspects:
+          type: array
+          items:
+            $ref: "#/components/schemas/AspectStat"
+        top_complaints:
+          type: array
+          items:
+            $ref: "#/components/schemas/Phrase"
+        top_praise:
+          type: array
+          items:
+            $ref: "#/components/schemas/Phrase"
+        summary:
+          type: string
+        trend:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+    Invoice:
+      type: object
+      properties:
+        number:
+          type: string
+        booking_id:
+          type: string
+          format: uuid
+        issued_at:
+          type: string
+          format: date-time
+        customer_name:
+          type: string
+        customer_email:
+          type: string
+        provider_name:
+          type: string
+        service_title:
+          type: string
+        scheduled_for:
+          type: string
+          format: date-time
+        currency:
+          type: string
+        subtotal_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        platform_fee_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        paid_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        refunded_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        payment_status:
+          type: string
+        paid_at:
+          type: [string, "null"]
+          format: date-time
+        payment_gateway:
+          type: string
+    Item:
+      type: object
+      properties:
+        service:
+          $ref: "#/components/schemas/Listing"
+        score:
+          type: number
+        strategy:
+          type: string
+        reasons:
+          type: array
+          items:
+            type: string
+    Job:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        kind:
+          type: string
+        status:
+          type: string
+        attempts:
+          type: integer
+        max_attempts:
+          type: integer
+        run_at:
+          type: string
+          format: date-time
+        last_error:
+          type: [string, "null"]
+        created_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: [string, "null"]
+          format: date-time
+    Listing:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        provider_id:
+          type: string
+          format: uuid
+        provider_name:
+          type: string
+        provider_slug:
+          type: string
+        provider_rating:
+          type: number
+        provider_verified:
+          type: boolean
+        provider_timezone:
+          type: string
+        category_id:
+          type: string
+          format: uuid
+        category_name:
+          type: string
+        category_slug:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        price_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        price_type:
+          type: string
+        currency:
+          type: string
+        duration_minutes:
+          type: integer
+        location_type:
+          type: string
+        city:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        moderation_note:
+          type: [string, "null"]
+        seo_title:
+          type: string
+        seo_description:
+          type: string
+        rating_avg:
+          type: number
+        rating_count:
+          type: integer
+        booking_count:
+          type: integer
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/Image"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    ListingInput:
+      type: object
+      properties:
+        category_id:
+          type: [string, "null"]
+          format: uuid
+        title:
+          type: [string, "null"]
+        description:
+          type: [string, "null"]
+        price_cents:
+          type: [integer, "null"]
+          format: int64
+          description: money in poisha (1/100 BDT)
+        price_type:
+          type: [string, "null"]
+        duration_minutes:
+          type: [integer, "null"]
+        location_type:
+          type: [string, "null"]
+        city:
+          type: [string, "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        status:
+          type: [string, "null"]
+        seo_title:
+          type: [string, "null"]
+        seo_description:
+          type: [string, "null"]
+    Log:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        actor_id:
+          type: [string, "null"]
+          format: uuid
+        actor_name:
+          type: [string, "null"]
+        actor_role:
+          type: string
+        action:
+          type: string
+        entity_type:
+          type: string
+        entity_id:
+          type: string
+        metadata:
+          type: object
+          additionalProperties:
+            description: any JSON value
+        ip:
+          type: string
+        request_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        author_role:
+          type: string
+        author_name:
+          type: string
+        body:
+          type: string
+        is_internal:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+    ModelInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        method:
+          type: string
+        version:
+          type: integer
+        auc:
+          type: number
+        baseline_auc:
+          type: number
+        samples:
+          type: integer
+        positive_rate:
+          type: number
+        trained_at:
+          type: string
+          format: date-time
+        features:
+          type: array
+          items:
+            type: string
+    MonthAmount:
+      type: object
+      properties:
+        month:
+          type: string
+        cents:
+          type: integer
+          format: int64
+    NameCount:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        data:
+          type: object
+          additionalProperties:
+            description: any JSON value
+        read_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    OpenDisputeInput:
+      type: object
+      properties:
+        reason:
+          type: string
+        details:
+          type: string
+    Output:
+      type: object
+      properties:
+        engine:
+          type: string
+        description:
+          type: string
+        seo_title:
+          type: string
+        seo_description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: string
+    Overview:
+      type: object
+      properties:
+        providers:
+          type: object
+          additionalProperties:
+            description: any JSON value
+        usage_today:
+          type: object
+          additionalProperties:
+            description: any JSON value
+        usage_series:
+          type: array
+          items:
+            $ref: "#/components/schemas/UsagePoint"
+        by_feature:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureUsage"
+        review_sentiment:
+          type: object
+          additionalProperties:
+            type: integer
+        top_aspects:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              description: any JSON value
+        open_fraud_flags:
+          type: integer
+        churn_at_risk:
+          type: integer
+        tool_calls_7d:
+          type: object
+          additionalProperties:
+            type: integer
+        latest_eval:
+          anyOf:
+            - $ref: "#/components/schemas/Report"
+            - type: "null"
+        features:
+          type: object
+          additionalProperties:
+            type: boolean
+    Passage:
+      type: object
+      properties:
+        chunk_id:
+          type: string
+          format: uuid
+        document_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        source:
+          type: string
+        heading:
+          type: string
+        content:
+          type: string
+        visibility:
+          type: string
+        score:
+          type: number
+        keyword_match:
+          type: boolean
+        similarity:
+          type: number
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        booking_id:
+          type: string
+          format: uuid
+        booking_reference:
+          type: string
+        service_title:
+          type: string
+        customer_id:
+          type: string
+          format: uuid
+        customer_name:
+          type: string
+        provider_name:
+          type: string
+        amount_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        currency:
+          type: string
+        status:
+          type: string
+        gateway:
+          type: string
+        checkout_url:
+          type: [string, "null"]
+        refunded_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        failure_reason:
+          type: [string, "null"]
+        paid_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    PeakHour:
+      type: object
+      properties:
+        weekday:
+          type: integer
+        hour:
+          type: integer
+        count:
+          type: integer
+    PendingProvider:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        business_name:
+          type: string
+        slug:
+          type: string
+        bio:
+          type: string
+        city:
+          type: string
+        service_areas:
+          type: array
+          items:
+            type: string
+        years_experience:
+          type: integer
+        timezone:
+          type: string
+        verification_status:
+          type: string
+        verified_at:
+          type: [string, "null"]
+          format: date-time
+        rating_avg:
+          type: number
+        rating_count:
+          type: integer
+        completed_bookings:
+          type: integer
+        min_notice_minutes:
+          type: integer
+        booking_horizon_days:
+          type: integer
+        slot_interval_minutes:
+          type: integer
+        owner_name:
+          type: string
+        avatar_url:
+          type: [string, "null"]
+        service_count:
+          type: integer
+        min_price_cents:
+          type: [integer, "null"]
+          format: int64
+          description: money in poisha (1/100 BDT)
+        categories:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProviderDocument"
+    Phrase:
+      type: object
+      properties:
+        topic:
+          type: string
+        count:
+          type: integer
+    PlatformForecast:
+      type: object
+      properties:
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeekPoint"
+        forecast:
+          $ref: "#/components/schemas/Forecast"
+        by_category:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryForecast"
+    Profile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        business_name:
+          type: string
+        slug:
+          type: string
+        bio:
+          type: string
+        city:
+          type: string
+        service_areas:
+          type: array
+          items:
+            type: string
+        years_experience:
+          type: integer
+        timezone:
+          type: string
+        verification_status:
+          type: string
+        verified_at:
+          type: [string, "null"]
+          format: date-time
+        rating_avg:
+          type: number
+        rating_count:
+          type: integer
+        completed_bookings:
+          type: integer
+        min_notice_minutes:
+          type: integer
+        booking_horizon_days:
+          type: integer
+        slot_interval_minutes:
+          type: integer
+        owner_name:
+          type: string
+        avatar_url:
+          type: [string, "null"]
+        service_count:
+          type: integer
+        min_price_cents:
+          type: [integer, "null"]
+          format: int64
+          description: money in poisha (1/100 BDT)
+        categories:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+    ProviderAnalytics:
+      type: object
+      properties:
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeekPoint"
+        forecast:
+          $ref: "#/components/schemas/Forecast"
+        cancellation_risk:
+          type: array
+          items:
+            $ref: "#/components/schemas/Risk"
+        churn_risk:
+          type: array
+          items:
+            $ref: "#/components/schemas/Churn"
+        service_performance:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServicePerf"
+        model:
+          anyOf:
+            - $ref: "#/components/schemas/ModelInfo"
+            - type: "null"
+    ProviderDashboard:
+      type: object
+      properties:
+        kpis:
+          type: object
+          additionalProperties:
+            description: any JSON value
+        revenue_series:
+          type: array
+          items:
+            $ref: "#/components/schemas/DateAmount"
+        upcoming:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        pending_requests:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        top_services:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopService"
+        peak_hours:
+          type: array
+          items:
+            $ref: "#/components/schemas/PeakHour"
+    ProviderDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        provider_id:
+          type: string
+          format: uuid
+        document_type:
+          type: string
+        file_name:
+          type: string
+        content_type:
+          type: string
+        size_bytes:
+          type: integer
+        status:
+          type: string
+        review_note:
+          type: [string, "null"]
+        reviewed_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    ProviderUpdateInput:
+      type: object
+      properties:
+        business_name:
+          type: [string, "null"]
+        bio:
+          type: [string, "null"]
+        city:
+          type: [string, "null"]
+        service_areas:
+          type: array
+          items:
+            type: string
+        years_experience:
+          type: [integer, "null"]
+        timezone:
+          type: [string, "null"]
+        min_notice_minutes:
+          type: [integer, "null"]
+        booking_horizon_days:
+          type: [integer, "null"]
+        slot_interval_minutes:
+          type: [integer, "null"]
+    Refund:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        payment_id:
+          type: string
+          format: uuid
+        booking_id:
+          type: string
+          format: uuid
+        booking_reference:
+          type: string
+        customer_name:
+          type: string
+        amount_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        status:
+          type: string
+        reason:
+          type: string
+        policy:
+          type: string
+        decision_note:
+          type: [string, "null"]
+        decided_at:
+          type: [string, "null"]
+          format: date-time
+        failure_reason:
+          type: [string, "null"]
+        created_at:
+          type: string
+          format: date-time
+    RegisterInput:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        full_name:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+        business_name:
+          type: string
+        city:
+          type: string
+    Relevance:
+      type: object
+      properties:
+        score:
+          type: number
+        matched:
+          type: array
+          items:
+            type: string
+        reasons:
+          type: array
+          items:
+            type: string
+    Reply:
+      type: object
+      properties:
+        message:
+          $ref: "#/components/schemas/AssistantMessage"
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/Card"
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Action"
+    Report:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        ran_at:
+          type: string
+          format: date-time
+        engine:
+          type: string
+        suites:
+          type: array
+          items:
+            $ref: "#/components/schemas/Suite"
+        passed:
+          type: boolean
+        duration:
+          type: string
+    ResolveInput:
+      type: object
+      properties:
+        outcome:
+          type: string
+        refund_percent:
+          type: integer
+        note:
+          type: string
+    Result:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        provider_id:
+          type: string
+          format: uuid
+        provider_name:
+          type: string
+        provider_slug:
+          type: string
+        provider_rating:
+          type: number
+        provider_verified:
+          type: boolean
+        provider_timezone:
+          type: string
+        category_id:
+          type: string
+          format: uuid
+        category_name:
+          type: string
+        category_slug:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        price_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        price_type:
+          type: string
+        currency:
+          type: string
+        duration_minutes:
+          type: integer
+        location_type:
+          type: string
+        city:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        moderation_note:
+          type: [string, "null"]
+        seo_title:
+          type: string
+        seo_description:
+          type: string
+        rating_avg:
+          type: number
+        rating_count:
+          type: integer
+        booking_count:
+          type: integer
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/Image"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        relevance:
+          anyOf:
+            - $ref: "#/components/schemas/Relevance"
+            - type: "null"
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        booking_id:
+          type: string
+          format: uuid
+        service_id:
+          type: string
+          format: uuid
+        service_title:
+          type: string
+        provider_id:
+          type: string
+          format: uuid
+        provider_name:
+          type: string
+        customer_name:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
+        status:
+          type: string
+        provider_response:
+          type: [string, "null"]
+        responded_at:
+          type: [string, "null"]
+          format: date-time
+        moderation_note:
+          type: [string, "null"]
+        report_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        analysis:
+          anyOf:
+            - $ref: "#/components/schemas/Analysis"
+            - type: "null"
+    ReviewCreateInput:
+      type: object
+      properties:
+        rating:
+          type: integer
+        comment:
+          type: string
+    Risk:
+      type: object
+      properties:
+        booking_id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+        probability:
+          type: number
+        factors:
+          type: array
+          items:
+            type: string
+    Rule:
+      type: object
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+    SandboxSession:
+      type: object
+      properties:
+        id:
+          type: string
+        amount_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        currency:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        payment_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    ServicePerf:
+      type: object
+      properties:
+        service_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        bookings:
+          type: integer
+        revenue_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+        cancellation_rate:
+          type: number
+        rating_avg:
+          type: number
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_agent:
+          type: string
+        ip:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        revoked_at:
+          type: [string, "null"]
+          format: date-time
+        current:
+          type: boolean
+    SettingsInput:
+      type: object
+      properties:
+        features:
+          type: object
+          additionalProperties:
+            type: boolean
+        daily_user_requests:
+          type: [integer, "null"]
+        daily_user_tokens:
+          type: [integer, "null"]
+        daily_budget_usd:
+          type: [number, "null"]
+        monthly_budget_usd:
+          type: [number, "null"]
+    SettingsView:
+      type: object
+      properties:
+        features:
+          type: object
+          additionalProperties:
+            type: boolean
+        daily_user_requests:
+          type: integer
+        daily_user_tokens:
+          type: integer
+        daily_budget_usd:
+          type: number
+        monthly_budget_usd:
+          type: number
+        available_features:
+          type: array
+          items:
+            type: string
+        provider:
+          type: string
+        model:
+          type: string
+    SignupPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        customers:
+          type: integer
+        providers:
+          type: integer
+    Slot:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+    Source:
+      type: object
+      properties:
+        n:
+          type: integer
+        document_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        heading:
+          type: string
+        source:
+          type: string
+        snippet:
+          type: string
+        score:
+          type: number
+    StatusCount:
+      type: object
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+    Suggestions:
+      type: object
+      properties:
+        services:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              description: any JSON value
+        categories:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              description: any JSON value
+        providers:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              description: any JSON value
+    Suite:
+      type: object
+      properties:
+        name:
+          type: string
+        engine:
+          type: string
+        cases:
+          type: integer
+        passed:
+          type: integer
+        skipped:
+          type: integer
+        metric:
+          type: string
+        value:
+          type: number
+        threshold:
+          type: number
+        pass:
+          type: boolean
+        status:
+          type: string
+        failures:
+          type: array
+          items:
+            type: string
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        subject:
+          type: string
+        status:
+          type: string
+        category:
+          type: string
+        urgency:
+          type: string
+        department:
+          type: string
+        booking_id:
+          type: [string, "null"]
+          format: uuid
+        requester_id:
+          type: string
+          format: uuid
+        requester_name:
+          type: string
+        assignee_id:
+          type: [string, "null"]
+          format: uuid
+        ai_summary:
+          type: string
+        ai_engine:
+          type: string
+        duplicate_of:
+          type: [string, "null"]
+          format: uuid
+        last_message_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+        ai:
+          anyOf:
+            - $ref: "#/components/schemas/TicketAI"
+            - type: "null"
+    TicketAI:
+      type: object
+      properties:
+        summary:
+          type: string
+        engine:
+          type: string
+        signals:
+          type: array
+          items:
+            type: string
+        duplicates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Duplicate"
+    TicketUpdate:
+      type: object
+      properties:
+        status:
+          type: [string, "null"]
+        urgency:
+          type: [string, "null"]
+        category:
+          type: [string, "null"]
+        department:
+          type: [string, "null"]
+        assignee_id:
+          type: [string, "null"]
+          format: uuid
+        unassign:
+          type: boolean
+    TokenPair:
+      type: object
+      properties:
+        access_token:
+          type: string
+        access_expires_at:
+          type: string
+          format: date-time
+        refresh_expires_at:
+          type: string
+          format: date-time
+        session_id:
+          type: string
+          format: uuid
+    TopService:
+      type: object
+      properties:
+        service_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        bookings:
+          type: integer
+        revenue_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+    TrendPoint:
+      type: object
+      properties:
+        month:
+          type: string
+        avg_rating:
+          type: number
+        net_sentiment:
+          type: number
+        count:
+          type: integer
+    UpdateInput:
+      type: object
+      properties:
+        full_name:
+          type: [string, "null"]
+        phone:
+          type: [string, "null"]
+        city:
+          type: [string, "null"]
+        address:
+          type: [string, "null"]
+        preferred_language:
+          type: [string, "null"]
+    UsagePoint:
+      type: object
+      properties:
+        date:
+          type: string
+        requests:
+          type: integer
+        tokens:
+          type: integer
+          format: int64
+        cost_usd:
+          type: number
+        fallbacks:
+          type: integer
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        full_name:
+          type: string
+        phone:
+          type: [string, "null"]
+        avatar_url:
+          type: [string, "null"]
+        email_verified_at:
+          type: [string, "null"]
+          format: date-time
+        last_login_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        full_name:
+          type: string
+        phone:
+          type: [string, "null"]
+        avatar_url:
+          type: [string, "null"]
+        email_verified:
+          type: boolean
+        city:
+          type: string
+        address:
+          type: string
+        preferred_language:
+          type: string
+        provider_id:
+          type: [string, "null"]
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+    WeekPoint:
+      type: object
+      properties:
+        week_start:
+          type: string
+        bookings:
+          type: integer
+        revenue_cents:
+          type: integer
+          format: int64
+          description: money in poisha (1/100 BDT)
+    WeeklyRule:
+      type: object
+      properties:
+        weekday:
+          type: integer
+        start:
+          type: string
+        end:
+          type: string

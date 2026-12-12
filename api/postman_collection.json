@@ -1,0 +1,3160 @@
+{
+  "info": {
+    "description": "Generated from api/openapi.yaml. Log in first (Auth › Log in): Postman stores the cookies; copy the ss_csrf cookie value into the csrfToken variable for writes. Demo accounts are created by `go run ./cmd/seed` (see README).",
+    "name": "ServiceSphere API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Latest AI evaluation report",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/ai/eval"
+          }
+        },
+        {
+          "name": "Run the AI evaluation suites now",
+          "request": {
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/ai/eval"
+          }
+        },
+        {
+          "name": "AI usage, costs, providers, sentiment, tool calls, latest eval",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/ai/overview"
+          }
+        },
+        {
+          "name": "AI feature switches, quotas and budgets",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/ai/settings"
+          }
+        },
+        {
+          "name": "Update AI settings (validated, audited)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"daily_budget_usd\": 0,\n  \"daily_user_requests\": 0,\n  \"daily_user_tokens\": 0,\n  \"features\": {},\n  \"monthly_budget_usd\": 0\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/ai/settings"
+          }
+        }
+      ],
+      "name": "Admin · ai"
+    },
+    {
+      "item": [
+        {
+          "name": "Announcements",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/announcements"
+          }
+        },
+        {
+          "name": "Create an announcement",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"audience\": \"\",\n  \"body\": \"\",\n  \"ends_at\": \"2026-12-20T10:00:00+06:00\",\n  \"is_active\": false,\n  \"starts_at\": \"2026-12-20T10:00:00+06:00\",\n  \"title\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/announcements"
+          }
+        },
+        {
+          "name": "Delete an announcement",
+          "request": {
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/announcements/:id"
+          }
+        },
+        {
+          "name": "Update an announcement",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"audience\": \"\",\n  \"body\": \"\",\n  \"ends_at\": \"2026-12-20T10:00:00+06:00\",\n  \"is_active\": false,\n  \"starts_at\": \"2026-12-20T10:00:00+06:00\",\n  \"title\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/admin/announcements/:id"
+          }
+        }
+      ],
+      "name": "Admin · announcements"
+    },
+    {
+      "item": [
+        {
+          "name": "Audit log",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/audit-logs"
+          }
+        }
+      ],
+      "name": "Admin · audit logs"
+    },
+    {
+      "item": [
+        {
+          "name": "All bookings",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/bookings"
+          }
+        }
+      ],
+      "name": "Admin · bookings"
+    },
+    {
+      "item": [
+        {
+          "name": "All categories including inactive",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/categories"
+          }
+        },
+        {
+          "name": "Create a category",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"description\": \"\",\n  \"icon\": \"\",\n  \"is_active\": false,\n  \"keywords\": [\n    \"\"\n  ],\n  \"name\": \"\",\n  \"name_bn\": \"\",\n  \"parent_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"slug\": \"\",\n  \"sort_order\": 0\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/categories"
+          }
+        },
+        {
+          "name": "Delete a category",
+          "request": {
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/categories/:id"
+          }
+        },
+        {
+          "name": "Update a category",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"description\": \"\",\n  \"icon\": \"\",\n  \"is_active\": false,\n  \"keywords\": [\n    \"\"\n  ],\n  \"name\": \"\",\n  \"name_bn\": \"\",\n  \"parent_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"slug\": \"\",\n  \"sort_order\": 0\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/categories/:id"
+          }
+        }
+      ],
+      "name": "Admin · categories"
+    },
+    {
+      "item": [
+        {
+          "name": "Platform KPIs",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/dashboard"
+          }
+        }
+      ],
+      "name": "Admin · dashboard"
+    },
+    {
+      "item": [
+        {
+          "name": "Disputes",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/disputes"
+          }
+        },
+        {
+          "name": "Dispute with AI brief (advisory)",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/disputes/:id"
+          }
+        },
+        {
+          "name": "Decide a dispute (the only path to a dispute refund)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"note\": \"\",\n  \"outcome\": \"\",\n  \"refund_percent\": 0\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/disputes/:id/resolution"
+          }
+        },
+        {
+          "name": "Mark under review",
+          "request": {
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/disputes/:id/review"
+          }
+        }
+      ],
+      "name": "Admin · disputes"
+    },
+    {
+      "item": [
+        {
+          "name": "Platform demand forecast",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/forecast"
+          }
+        }
+      ],
+      "name": "Admin · forecast"
+    },
+    {
+      "item": [
+        {
+          "name": "Fraud/anomaly flags (explainable rules)",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/fraud/flags"
+          }
+        },
+        {
+          "name": "Dismiss or confirm a flag (note required; never changes the account)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"note\": \"\",\n  \"status\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/admin/fraud/flags/:id"
+          }
+        },
+        {
+          "name": "Rule catalogue",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/fraud/rules"
+          }
+        },
+        {
+          "name": "Queue a fraud scan",
+          "request": {
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/fraud/scan"
+          }
+        }
+      ],
+      "name": "Admin · fraud"
+    },
+    {
+      "item": [
+        {
+          "name": "Background jobs",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/jobs"
+          }
+        },
+        {
+          "name": "Re-queue a failed or dead job",
+          "request": {
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/jobs/:id/retry"
+          }
+        }
+      ],
+      "name": "Admin · jobs"
+    },
+    {
+      "item": [
+        {
+          "name": "Knowledge base documents",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/knowledge/documents"
+          }
+        },
+        {
+          "name": "Add a document (chunked and embedded)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"content\": \"\",\n  \"source\": \"\",\n  \"title\": \"\",\n  \"visibility\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/knowledge/documents"
+          }
+        },
+        {
+          "name": "Delete a document",
+          "request": {
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/knowledge/documents/:id"
+          }
+        },
+        {
+          "name": "Document",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/knowledge/documents/:id"
+          }
+        },
+        {
+          "name": "Update a document (built-in documents are read-only)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"content\": \"\",\n  \"source\": \"\",\n  \"title\": \"\",\n  \"visibility\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/knowledge/documents/:id"
+          }
+        },
+        {
+          "name": "Re-chunk and re-embed one document",
+          "request": {
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/knowledge/documents/:id/reindex"
+          }
+        },
+        {
+          "name": "Re-index all documents",
+          "request": {
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/knowledge/reindex"
+          }
+        },
+        {
+          "name": "Debug retrieval: passages and coverage for a query",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"query\": \"\",\n  \"role\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/knowledge/search"
+          }
+        }
+      ],
+      "name": "Admin · knowledge"
+    },
+    {
+      "item": [
+        {
+          "name": "Payments",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/payments"
+          }
+        }
+      ],
+      "name": "Admin · payments"
+    },
+    {
+      "item": [
+        {
+          "name": "Approve or reject a provider",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"decision\": \"\",\n  \"note\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/providers/:id/verification"
+          }
+        }
+      ],
+      "name": "Admin · providers"
+    },
+    {
+      "item": [
+        {
+          "name": "Refunds",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/refunds"
+          }
+        },
+        {
+          "name": "Approve or reject a refund request (human decision)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"approve\": false,\n  \"note\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/refunds/:id/decision"
+          }
+        }
+      ],
+      "name": "Admin · refunds"
+    },
+    {
+      "item": [
+        {
+          "name": "Reviews for moderation",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/reviews"
+          }
+        },
+        {
+          "name": "Hide or restore a review",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"note\": \"\",\n  \"status\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/admin/reviews/:id/moderation"
+          }
+        }
+      ],
+      "name": "Admin · reviews"
+    },
+    {
+      "item": [
+        {
+          "name": "All services",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/services"
+          }
+        },
+        {
+          "name": "Approve, reject or suspend a service",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"note\": \"\",\n  \"status\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/admin/services/:id/moderation"
+          }
+        }
+      ],
+      "name": "Admin · services"
+    },
+    {
+      "item": [
+        {
+          "name": "Database pool, queue, outbox lag, Redis, AI providers",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/system"
+          }
+        }
+      ],
+      "name": "Admin · system"
+    },
+    {
+      "item": [
+        {
+          "name": "Support queue",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/tickets"
+          }
+        },
+        {
+          "name": "Ticket with internal notes and AI triage panel",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/tickets/:id"
+          }
+        },
+        {
+          "name": "Correct triage, assign/unassign, change status",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"assignee_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"category\": \"\",\n  \"department\": \"\",\n  \"status\": \"\",\n  \"unassign\": false,\n  \"urgency\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/admin/tickets/:id"
+          }
+        },
+        {
+          "name": "Reply or add an internal note",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"body\": \"\",\n  \"internal\": false\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/tickets/:id/messages"
+          }
+        },
+        {
+          "name": "AI draft reply for staff to edit (never sent automatically)",
+          "request": {
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/tickets/:id/suggest-reply"
+          }
+        }
+      ],
+      "name": "Admin · tickets"
+    },
+    {
+      "item": [
+        {
+          "name": "Users",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/users"
+          }
+        },
+        {
+          "name": "User details",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/users/:id"
+          }
+        },
+        {
+          "name": "Suspend or reactivate a user (audited)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"reason\": \"\",\n  \"status\": \"\"\n}"
+            },
+            "description": "Requires role: admin. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/admin/users/:id/status"
+          }
+        }
+      ],
+      "name": "Admin · users"
+    },
+    {
+      "item": [
+        {
+          "name": "Provider verification queue",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/verifications"
+          }
+        },
+        {
+          "name": "Download a verification document",
+          "request": {
+            "description": "Requires role: admin.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/verifications/documents/:id/file"
+          }
+        }
+      ],
+      "name": "Admin · verifications"
+    },
+    {
+      "item": [
+        {
+          "name": "Active announcements for my role",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/announcements"
+          }
+        },
+        {
+          "name": "Help-centre question answering with citations (RAG)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"question\": \"\"\n}"
+            },
+            "description": "Answers only from documents visible to the caller's role and cites them; found=false when the knowledge base does not cover the question. Rate limited.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/knowledge/ask"
+          }
+        }
+      ],
+      "name": "Help \u0026 announcements"
+    },
+    {
+      "item": [
+        {
+          "name": "Interactive API documentation (HTML)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/docs"
+          }
+        },
+        {
+          "name": "This OpenAPI document",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/openapi.yaml"
+          }
+        },
+        {
+          "name": "Liveness probe",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/healthz"
+          }
+        },
+        {
+          "name": "Public platform metadata (version, feature flags, AI engine)",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/meta"
+          }
+        },
+        {
+          "name": "Readiness probe (database reachable)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/readyz"
+          }
+        },
+        {
+          "name": "Public uploaded files (service images)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/uploads/:file"
+          }
+        },
+        {
+          "name": "Public uploaded file headers",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "HEAD",
+            "url": "{{baseUrl}}/uploads/:file"
+          }
+        }
+      ],
+      "name": "Platform"
+    },
+    {
+      "item": [
+        {
+          "name": "Discard a proposed action",
+          "request": {
+            "description": "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/assistant/actions/:id/cancel"
+          }
+        },
+        {
+          "name": "Confirm a proposed action (exactly once; re-validated by the booking engine)",
+          "request": {
+            "description": "Requires role: customer. 409 action_already_confirmed / action_expired / slot_unavailable. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/assistant/actions/:id/confirm"
+          }
+        },
+        {
+          "name": "My assistant conversations",
+          "request": {
+            "description": "Requires role: customer.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/assistant/conversations"
+          }
+        },
+        {
+          "name": "Start a conversation",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"title\": \"\"\n}"
+            },
+            "description": "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/assistant/conversations"
+          }
+        },
+        {
+          "name": "Delete a conversation",
+          "request": {
+            "description": "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/assistant/conversations/:id"
+          }
+        },
+        {
+          "name": "Conversation with messages",
+          "request": {
+            "description": "Requires role: customer.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/assistant/conversations/:id"
+          }
+        },
+        {
+          "name": "Send a message (JSON, or server-sent events with Accept: text/event-stream)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"content\": \"\"\n}"
+            },
+            "description": "Requires role: customer. SSE events: meta, tool, token, card, action, done, error. Bookings and cancellations are only proposed as actions; nothing changes until POST /assistant/actions/{id}/confirm. Rate limited. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/assistant/conversations/:id/messages"
+          }
+        }
+      ],
+      "name": "Assistant"
+    },
+    {
+      "item": [
+        {
+          "name": "Change password (revokes other sessions)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"current_password\": \"\",\n  \"new_password\": \"\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/change-password"
+          }
+        },
+        {
+          "name": "Issue a CSRF token (double-submit cookie)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/csrf"
+          }
+        },
+        {
+          "name": "Request a password reset email (always 202, no account enumeration)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Log in",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"\",\n  \"password\": \"\"\n}"
+            },
+            "description": "Same cookies as register. Repeated failures lock the account temporarily.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "End the current session",
+          "request": {
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        },
+        {
+          "name": "End every session of this account",
+          "request": {
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/logout-all"
+          }
+        },
+        {
+          "name": "Current user and session",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        },
+        {
+          "name": "Rotate the refresh token and issue a new access token",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"refresh_token\": \"\"\n}"
+            },
+            "description": "Browsers send the ss_refresh cookie; API clients may send refresh_token in the body. Reusing a rotated token revokes the session.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/refresh"
+          }
+        },
+        {
+          "name": "Register a customer or provider account",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"business_name\": \"\",\n  \"city\": \"\",\n  \"email\": \"\",\n  \"full_name\": \"\",\n  \"password\": \"\",\n  \"phone\": \"\",\n  \"role\": \"\"\n}"
+            },
+            "description": "Sets the ss_access, ss_refresh (HttpOnly) and ss_csrf cookies. refresh_token is only included in the body when the request carries `X-Client: api`.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Send the verification email again",
+          "request": {
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/resend-verification"
+          }
+        },
+        {
+          "name": "Set a new password with a reset token",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"password\": \"\",\n  \"token\": \"\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/reset-password"
+          }
+        },
+        {
+          "name": "List active sessions",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/sessions"
+          }
+        },
+        {
+          "name": "Revoke another session",
+          "request": {
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/auth/sessions/:id"
+          }
+        },
+        {
+          "name": "Verify email with the token from the email",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"token\": \"\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/verify-email"
+          }
+        }
+      ],
+      "name": "Auth"
+    },
+    {
+      "item": [
+        {
+          "name": "My bookings (customers: own; providers: received; admins: all)",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/bookings"
+          }
+        },
+        {
+          "name": "Request a booking (customer)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"address\": \"\",\n  \"customer_notes\": \"\",\n  \"service_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"starts_at\": \"2026-12-20T10:00:00+06:00\"\n}"
+            },
+            "description": "Requires role: customer. 409 slot_unavailable when the slot was taken (database exclusion constraint). Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/bookings"
+          }
+        },
+        {
+          "name": "Booking details",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/bookings/:id"
+          }
+        },
+        {
+          "name": "Cancel (refund follows the published policy)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"reason\": \"\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/bookings/:id/cancel"
+          }
+        },
+        {
+          "name": "Open a dispute (in progress or within 7 days of completion)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"details\": \"\",\n  \"reason\": \"\"\n}"
+            },
+            "description": "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/bookings/:id/dispute"
+          }
+        },
+        {
+          "name": "Status history",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/bookings/:id/history"
+          }
+        },
+        {
+          "name": "Invoice",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/bookings/:id/invoice"
+          }
+        },
+        {
+          "name": "Start checkout for an accepted booking",
+          "request": {
+            "description": "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/bookings/:id/payments"
+          }
+        },
+        {
+          "name": "Reschedule a confirmed booking",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"starts_at\": \"2026-12-20T10:00:00+06:00\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/bookings/:id/reschedule"
+          }
+        },
+        {
+          "name": "Review a completed booking",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"comment\": \"\",\n  \"rating\": 0\n}"
+            },
+            "description": "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/bookings/:id/review"
+          }
+        },
+        {
+          "name": "Move a booking through the state machine (accept, reject, start, complete)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"reason\": \"\",\n  \"status\": \"\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/bookings/:id/status"
+          }
+        }
+      ],
+      "name": "Bookings"
+    },
+    {
+      "item": [
+        {
+          "name": "Active service categories",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/categories"
+          }
+        },
+        {
+          "name": "Browse providers",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/providers"
+          }
+        },
+        {
+          "name": "Compare providers side by side",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/providers/compare"
+          }
+        },
+        {
+          "name": "Provider profile",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/providers/:idOrSlug"
+          }
+        },
+        {
+          "name": "Provider weekly hours",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/providers/:id/availability"
+          }
+        },
+        {
+          "name": "Review analysis: sentiment, aspects, strengths/weaknesses (AI or baseline)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/providers/:id/review-insights"
+          }
+        },
+        {
+          "name": "Reviews of a provider",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/providers/:id/reviews"
+          }
+        },
+        {
+          "name": "Recommendations with reasons (hybrid: content, collaborative, popularity)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/recommendations"
+          }
+        },
+        {
+          "name": "Record a view/click for recommendations",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"event\": \"\",\n  \"service_id\": \"00000000-0000-0000-0000-000000000000\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/recommendations/events"
+          }
+        },
+        {
+          "name": "Autocomplete suggestions",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/search/suggest"
+          }
+        },
+        {
+          "name": "Hybrid search (keywords + semantic vectors, fused with RRF)",
+          "request": {
+            "description": "meta also carries the parsed understanding of the query, the engine and whether filters were relaxed.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/services"
+          }
+        },
+        {
+          "name": "Service details",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/services/:idOrSlug"
+          }
+        },
+        {
+          "name": "Next days with open slots",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/services/:id/next-available"
+          }
+        },
+        {
+          "name": "Reviews of a service",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/services/:id/reviews"
+          }
+        },
+        {
+          "name": "Bookable slots for one day (deterministic availability engine)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/services/:id/slots"
+          }
+        }
+      ],
+      "name": "Discovery"
+    },
+    {
+      "item": [
+        {
+          "name": "Disputes I'm part of",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/disputes"
+          }
+        },
+        {
+          "name": "Dispute details",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/disputes/:id"
+          }
+        },
+        {
+          "name": "Provider's side of a dispute",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"body\": \"\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/disputes/:id/response"
+          }
+        },
+        {
+          "name": "My tickets",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/support/tickets"
+          }
+        },
+        {
+          "name": "Open a support ticket (AI triage: category, urgency, duplicates)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"body\": \"\",\n  \"booking_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"subject\": \"\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/support/tickets"
+          }
+        },
+        {
+          "name": "Ticket thread (staff-only notes hidden)",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/support/tickets/:id"
+          }
+        },
+        {
+          "name": "Reply on my ticket",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"body\": \"\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/support/tickets/:id/messages"
+          }
+        }
+      ],
+      "name": "Support"
+    },
+    {
+      "item": [
+        {
+          "name": "Customer dashboard (bookings, spend, categories)",
+          "request": {
+            "description": "Requires role: customer.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/dashboard"
+          }
+        },
+        {
+          "name": "Delete my account (password required; personal data anonymised)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"password\": \"\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/me/delete-account"
+          }
+        },
+        {
+          "name": "My favourite services and providers",
+          "request": {
+            "description": "Requires role: customer.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/favorites"
+          }
+        },
+        {
+          "name": "Remove a favourite",
+          "request": {
+            "description": "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/me/favorites/:kind/:id"
+          }
+        },
+        {
+          "name": "Add a favourite (kind = services | providers)",
+          "request": {
+            "description": "Requires role: customer. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/me/favorites/:kind/:id"
+          }
+        },
+        {
+          "name": "My notifications",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/notifications"
+          }
+        },
+        {
+          "name": "Mark all notifications read",
+          "request": {
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/me/notifications/read-all"
+          }
+        },
+        {
+          "name": "Live notifications (server-sent events)",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/notifications/stream"
+          }
+        },
+        {
+          "name": "Mark one notification read",
+          "request": {
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/me/notifications/:id/read"
+          }
+        },
+        {
+          "name": "My profile",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/profile"
+          }
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"address\": \"\",\n  \"city\": \"\",\n  \"full_name\": \"\",\n  \"phone\": \"\",\n  \"preferred_language\": \"\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/me/profile"
+          }
+        },
+        {
+          "name": "Reviews I wrote",
+          "request": {
+            "description": "Requires role: customer.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/reviews"
+          }
+        },
+        {
+          "name": "Clear my search history",
+          "request": {
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/me/search-history"
+          }
+        },
+        {
+          "name": "My recent searches",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/search-history"
+          }
+        }
+      ],
+      "name": "Me"
+    },
+    {
+      "item": [
+        {
+          "name": "My payments",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payments"
+          }
+        },
+        {
+          "name": "Sandbox checkout session (test PSP)",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payments/sandbox/sessions/:session"
+          }
+        },
+        {
+          "name": "Finish sandbox checkout; the signed webhook is delivered asynchronously",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"outcome\": \"\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/payments/sandbox/sessions/:session/complete"
+          }
+        },
+        {
+          "name": "Payment details",
+          "request": {
+            "description": "Requires a signed-in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payments/:id"
+          }
+        },
+        {
+          "name": "Payment gateway webhook (HMAC-signed, deduplicated)",
+          "request": {
+            "description": "Signature in X-Sandbox-Signature (sandbox) or Stripe-Signature (stripe). Invalid or stale signatures get 401.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/webhooks/payments/:gateway"
+          }
+        }
+      ],
+      "name": "Payments"
+    },
+    {
+      "item": [
+        {
+          "name": "Draft a service description from given facts (never adds qualifications)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"category_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"duration_minutes\": 0,\n  \"highlights\": [\n    \"\"\n  ],\n  \"language\": \"\",\n  \"location_type\": \"\",\n  \"price_cents\": 0,\n  \"title\": \"\",\n  \"tone\": \"\"\n}"
+            },
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/provider/ai/service-description"
+          }
+        },
+        {
+          "name": "History, forecast (kept separate from actuals) and backtest",
+          "request": {
+            "description": "Requires role: provider.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/provider/analytics"
+          }
+        },
+        {
+          "name": "Weekly hours and exceptions",
+          "request": {
+            "description": "Requires role: provider.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/provider/availability"
+          }
+        },
+        {
+          "name": "Replace weekly hours",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"rules\": [\n    {\n      \"end\": \"\",\n      \"start\": \"\",\n      \"weekday\": 0\n    }\n  ]\n}"
+            },
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/provider/availability"
+          }
+        },
+        {
+          "name": "Add a day off / special hours",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"date\": \"\",\n  \"end\": \"\",\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"kind\": \"\",\n  \"reason\": \"\",\n  \"start\": \"\"\n}"
+            },
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/provider/availability/exceptions"
+          }
+        },
+        {
+          "name": "Remove an exception",
+          "request": {
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/provider/availability/exceptions/:id"
+          }
+        },
+        {
+          "name": "Provider dashboard KPIs",
+          "request": {
+            "description": "Requires role: provider.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/provider/dashboard"
+          }
+        },
+        {
+          "name": "Earnings (net of platform fee)",
+          "request": {
+            "description": "Requires role: provider.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/provider/earnings"
+          }
+        },
+        {
+          "name": "Business insights from my own data (AI or baseline rules)",
+          "request": {
+            "description": "Requires role: provider.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/provider/insights"
+          }
+        },
+        {
+          "name": "Ask a question about my business (answers grounded in computed facts)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"question\": \"\"\n}"
+            },
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/provider/insights/ask"
+          }
+        },
+        {
+          "name": "My provider profile",
+          "request": {
+            "description": "Requires role: provider.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/provider/profile"
+          }
+        },
+        {
+          "name": "Update my provider profile",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"bio\": \"\",\n  \"booking_horizon_days\": 0,\n  \"business_name\": \"\",\n  \"city\": \"\",\n  \"min_notice_minutes\": 0,\n  \"service_areas\": [\n    \"\"\n  ],\n  \"slot_interval_minutes\": 0,\n  \"timezone\": \"\",\n  \"years_experience\": 0\n}"
+            },
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/provider/profile"
+          }
+        },
+        {
+          "name": "Reviews of my business",
+          "request": {
+            "description": "Requires role: provider.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/provider/reviews"
+          }
+        },
+        {
+          "name": "My services",
+          "request": {
+            "description": "Requires role: provider.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/provider/services"
+          }
+        },
+        {
+          "name": "Create a service (draft until submitted)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"category_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"city\": \"\",\n  \"description\": \"\",\n  \"duration_minutes\": 0,\n  \"location_type\": \"\",\n  \"price_cents\": 0,\n  \"price_type\": \"\",\n  \"seo_description\": \"\",\n  \"seo_title\": \"\",\n  \"status\": \"\",\n  \"tags\": [\n    \"\"\n  ],\n  \"title\": \"\"\n}"
+            },
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/provider/services"
+          }
+        },
+        {
+          "name": "Delete a service",
+          "request": {
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/provider/services/:id"
+          }
+        },
+        {
+          "name": "One of my services",
+          "request": {
+            "description": "Requires role: provider.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/provider/services/:id"
+          }
+        },
+        {
+          "name": "Update a service",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"category_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"city\": \"\",\n  \"description\": \"\",\n  \"duration_minutes\": 0,\n  \"location_type\": \"\",\n  \"price_cents\": 0,\n  \"price_type\": \"\",\n  \"seo_description\": \"\",\n  \"seo_title\": \"\",\n  \"status\": \"\",\n  \"tags\": [\n    \"\"\n  ],\n  \"title\": \"\"\n}"
+            },
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/provider/services/:id"
+          }
+        },
+        {
+          "name": "Upload an image (multipart: file, alt)",
+          "request": {
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/provider/services/:id/images"
+          }
+        },
+        {
+          "name": "Delete an image",
+          "request": {
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/provider/services/:id/images/:imageId"
+          }
+        },
+        {
+          "name": "My verification documents",
+          "request": {
+            "description": "Requires role: provider.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/provider/verification"
+          }
+        },
+        {
+          "name": "Upload a verification document (multipart: type, file)",
+          "request": {
+            "description": "Requires role: provider. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/provider/verification"
+          }
+        },
+        {
+          "name": "Download my document",
+          "request": {
+            "description": "Requires role: provider.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/provider/verification/:id/file"
+          }
+        }
+      ],
+      "name": "Provider workspace"
+    },
+    {
+      "item": [
+        {
+          "name": "Report a review for moderation",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"reason\": \"\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/:id/report"
+          }
+        },
+        {
+          "name": "Provider's public reply to a review",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"body\": \"\"\n}"
+            },
+            "description": "Requires a signed-in user. Cookie-authenticated writes must send X-CSRF-Token equal to the ss_csrf cookie.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/:id/response"
+          }
+        }
+      ],
+      "name": "Reviews"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
+    }
+  ]
+}

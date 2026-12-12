@@ -35,7 +35,8 @@ func New(a *app.App) http.Handler {
 
 	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) { httpx.OK(w, map[string]string{"status": "ok"}) })
 	r.Get("/readyz", readiness(a))
-	r.Handle("/uploads/*", a.Storage.PublicHandler())
+	r.Get("/uploads/*", a.Storage.PublicHandler().ServeHTTP)
+	r.Head("/uploads/*", a.Storage.PublicHandler().ServeHTTP)
 	mountDocs(r)
 
 	authH := auth.NewHandler(a.Auth, cfg.CookieSecure, cfg.CookieDomain)
