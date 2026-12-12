@@ -8,6 +8,8 @@ package apperr
 import (
 	"errors"
 	"fmt"
+	"sort"
+	"strings"
 )
 
 type Kind int
@@ -95,3 +97,23 @@ func IsKind(err error, k Kind) bool {
 	e, ok := As(err)
 	return ok && e.Kind == k
 }
+
+// PublicMessage is the user-safe message. Internal errors never reveal details.
+// The AI agent uses it to tell the model why a tool call failed.
+func (e *Error) PublicMessage() string {
+	if e.Kind == KindInternal {
+		return "Something went wrong."
+	}
+	if len(e.Fields) > 0 {
+		var parts []string
+		for k, v := range e.Fields {
+			parts = append(parts, k+" "+v)
+		}
+		sort.Strings(parts)
+		return e.Message + " " + strings.Join(parts, "; ")
+	}
+	return e.Message
+}
+
+// Forbidden reports whether the error is an authorisation failure (audited as "forbidden").
+func (e *Error) Forbidden() bool { return e.Kind == KindForbidden }

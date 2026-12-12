@@ -67,6 +67,7 @@ func New(a *app.App) http.Handler {
 	}
 
 	r.Route("/api/v1", func(r chi.Router) {
+		r.Use(middleware.DrainBody)
 		r.Use(middleware.BodyLimit(6 << 20)) // JSON is further limited to 1 MiB by httpx.Decode
 		r.Use(limit("global", 600, time.Minute))
 		r.Use(a.AuthMW.Optional)

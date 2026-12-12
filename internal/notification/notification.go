@@ -172,8 +172,11 @@ func (s *Service) FromEventJob(ctx context.Context, job jobs.Job) error {
 		ref, title := s.bookingLabel(ctx, env.AggregateID)
 		var who string
 		var at time.Time
-		_ = s.pool.QueryRow(ctx, `SELECT u.full_name, b.starts_at AT TIME ZONE b.timezone FROM bookings b JOIN users u ON u.id = b.customer_id WHERE b.id = $1`,
-			env.AggregateID).Scan(&who, &at)
+		if err := s.pool.QueryRow(ctx, `SELECT u.full_name, b.starts_at AT TIME ZONE pp.timezone FROM bookings b
+			JOIN users u ON u.id = b.customer_id JOIN provider_profiles pp ON pp.id = b.provider_id WHERE b.id = $1`,
+			env.AggregateID).Scan(&who, &at); err != nil {
+			return fmt.Errorf("load booking for notification: %w", err) // retried by the job queue
+		}
 		return s.Notify(ctx, uid("provider_user_id"), "booking.requested", "New booking request",
 			fmt.Sprintf("%s requested %s for %s (%s). Accept or decline it soon — unanswered requests expire after 24 hours.",
 				who, title, at.Format("Mon 2 Jan, 15:04"), ref),

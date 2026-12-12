@@ -23,6 +23,14 @@ import (
 // NewDB creates a fresh, fully migrated database for one test and drops it at cleanup.
 func NewDB(t testing.TB) *pgxpool.Pool {
 	t.Helper()
+	pool, _ := NewDBURL(t)
+	return pool
+}
+
+// NewDBURL is NewDB that also returns the database's connection URL, for tests
+// that build the whole application (app.New opens its own pool).
+func NewDBURL(t testing.TB) (*pgxpool.Pool, string) {
+	t.Helper()
 	admin := os.Getenv("TEST_DATABASE_URL")
 	if admin == "" {
 		t.Skip("TEST_DATABASE_URL not set; skipping integration test (see docs/learning-guide/14_TESTING_AND_DEBUGGING.md)")
@@ -69,5 +77,5 @@ func NewDB(t testing.TB) *pgxpool.Pool {
 		defer conn.Close(c)
 		_, _ = conn.Exec(c, fmt.Sprintf("DROP DATABASE IF EXISTS %s WITH (FORCE)", pgx.Identifier{name}.Sanitize()))
 	})
-	return pool
+	return pool, u.String()
 }

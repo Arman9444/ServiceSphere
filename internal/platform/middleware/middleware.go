@@ -5,6 +5,7 @@ package middleware
 
 import (
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -199,4 +200,18 @@ func truncate(s string, n int) string {
 		return s
 	}
 	return s[:n]
+}
+
+// DrainBody discards whatever part of the request body a handler left unread
+// (up to 64 KiB). When a client sends "Connection: close", net/http closes the
+// socket right after the response without draining the body; with unread
+// bytes in the receive buffer some OSes (notably Windows) answer with a TCP
+// reset that can destroy the response before the client reads it.
+func DrainBody(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		next.ServeHTTP(w, r)
+		if r.Body != nil && r.Body != http.NoBody {
+			_, _ = io.Copy(io.Discard, io.LimitReader(r.Body, 64<<10))
+		}
+	})
 }
