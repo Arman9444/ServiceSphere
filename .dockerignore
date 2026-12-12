@@ -1,0 +1,15 @@
+# Keep the backend build context small and free of secrets.
+.git
+.github
+.env
+.env.*
+!.env.example
+bin
+data
+frontend
+docs
+deploy
+*.log
+*.out
+*.test
+coverage.*

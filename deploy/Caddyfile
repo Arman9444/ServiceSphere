@@ -1,0 +1,33 @@
+# Caddy terminates TLS (Let's Encrypt, automatic renewal) and routes:
+#   /api/*, /uploads/*  -> Go API (direct, so server-sent events are not buffered)
+#   everything else     -> Next.js
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	@backend path /api/* /uploads/* /healthz /readyz
+	handle @backend {
+		reverse_proxy api:8080 {
+			flush_interval -1
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Only the web app is compressed: API responses include server-sent event
+	# streams (assistant replies, notifications) that must not be buffered.
+	handle {
+		encode zstd gzip
+		reverse_proxy web:3000
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

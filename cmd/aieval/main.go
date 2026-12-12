@@ -32,6 +32,7 @@ import (
 	"github.com/Arman9444/ServiceSphere/internal/ai/reviewai"
 	"github.com/Arman9444/ServiceSphere/internal/ai/supportai"
 	"github.com/Arman9444/ServiceSphere/internal/app"
+	"github.com/Arman9444/ServiceSphere/internal/jobs"
 	"github.com/Arman9444/ServiceSphere/internal/platform/config"
 )
 
@@ -39,6 +40,7 @@ func main() {
 	offline := flag.Bool("offline", false, "run only the suites that need no database")
 	asJSON := flag.Bool("json", false, "print the report as JSON")
 	verbose := flag.Bool("v", false, "print failing cases")
+	backfill := flag.Bool("backfill", true, "embed services that have no vector yet before measuring search (normally the workers do this)")
 	flag.Parse()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
@@ -59,6 +61,14 @@ func main() {
 		}
 		defer a.Close()
 		deps = a.Ops.EvalDeps()
+		// A freshly seeded database has no service vectors until the workers
+		// run; without them search is keyword-only and the suite would measure
+		// a state production never serves.
+		if *backfill && deps.Search != nil {
+			if err := deps.Search.BackfillJob(ctx, jobs.Job{}); err != nil {
+				fail("embedding backfill: %v", err)
+			}
+		}
 	}
 	r := eval.Run(ctx, deps)
 

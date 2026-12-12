@@ -13,6 +13,7 @@ coverage.*
 
 # Runtime data
 /data/
+/backups/
 /uploads/
 *.log
 

@@ -1,0 +1,115 @@
+name: Release & deploy
+
+# Builds the API and web images and pushes them to GitHub Container Registry
+# (ghcr.io/<owner>/servicesphere-api and -web). Pushing uses the built-in
+# GITHUB_TOKEN, so no extra credentials are needed for that part.
+#
+# The deploy job runs only when these repository secrets are configured
+# (Settings → Secrets and variables → Actions):
+#   DEPLOY_HOST      server hostname or IP
+#   DEPLOY_USER      SSH user allowed to run docker
+#   DEPLOY_SSH_KEY   private key for that user (the public key in ~/.ssh/authorized_keys)
+#   DEPLOY_PATH      the deploy/ directory of a checkout on the server (holds
+#                    docker-compose.prod.yml, Caddyfile and .env; ../scripts is used for backups)
+# Without them the images are still published and the deploy is skipped.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      prefix: ${{ steps.meta.outputs.prefix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: meta
+        run: |
+          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          echo "prefix=ghcr.io/${owner}/servicesphere" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.ref_type }}" = "tag" ]; then tag="${{ github.ref_name }}"; else tag="sha-${GITHUB_SHA::12}"; fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: VERSION=${{ steps.meta.outputs.tag }}
+          tags: |
+            ${{ steps.meta.outputs.prefix }}-api:${{ steps.meta.outputs.tag }}
+            ${{ steps.meta.outputs.prefix }}-api:latest
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - name: Web image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          push: true
+          build-args: API_ORIGIN=http://api:8080
+          tags: |
+            ${{ steps.meta.outputs.prefix }}-web:${{ steps.meta.outputs.tag }}
+            ${{ steps.meta.outputs.prefix }}-web:latest
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      HAS_TARGET: ${{ secrets.DEPLOY_HOST != '' && secrets.DEPLOY_SSH_KEY != '' }}
+    steps:
+      - name: Skip (no deploy target configured)
+        if: env.HAS_TARGET != 'true'
+        run: echo "DEPLOY_HOST / DEPLOY_SSH_KEY not set — images were published, deploy skipped."
+
+      - name: Deploy over SSH
+        if: env.HAS_TARGET == 'true'
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: IMAGE_TAG,IMAGE_PREFIX
+          script: |
+            set -eu
+            cd "${{ secrets.DEPLOY_PATH }}"
+            export IMAGE_TAG IMAGE_PREFIX
+            docker compose -f docker-compose.prod.yml --env-file .env pull
+            # migrate runs first (api/worker depend on it), then services restart.
+            docker compose -f docker-compose.prod.yml --env-file .env up -d --remove-orphans
+            # Smoke check from inside the stack: wait for the API to report ready.
+            for i in $(seq 1 30); do
+              if docker compose -f docker-compose.prod.yml --env-file .env exec -T api /app/healthcheck http://127.0.0.1:8080/readyz; then
+                docker image prune -f; echo "deployed ${IMAGE_TAG}"; exit 0
+              fi
+              sleep 5
+            done
+            echo "API not ready after deploy"; docker compose -f docker-compose.prod.yml logs --tail=100 api; exit 1
+        env:
+          IMAGE_TAG: ${{ needs.images.outputs.tag }}
+          IMAGE_PREFIX: ${{ needs.images.outputs.prefix }}

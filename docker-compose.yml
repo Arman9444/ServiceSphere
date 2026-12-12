@@ -1,0 +1,137 @@
+# ServiceSphere — complete local stack.
+#
+#   cp .env.example .env          # then edit if you like; defaults work locally
+#   docker compose up --build     # web http://localhost:3000, API http://localhost:8080
+#   docker compose --profile demo run --rm seed   # load labelled demo data
+#
+# Mail sent by the app is captured by Mailpit: http://localhost:8025
+# All passwords below are local-development defaults, not secrets. Production
+# uses deploy/docker-compose.prod.yml with real values from the environment.
+
+name: servicesphere
+
+x-backend: &backend
+  build:
+    context: .
+    args:
+      VERSION: ${VERSION:-dev}
+  image: servicesphere-api:${VERSION:-dev}
+  env_file:
+    - path: .env
+      required: false
+  environment: &backend-env
+    APP_ENV: ${APP_ENV:-development}
+    DATABASE_URL: postgres://servicesphere:${POSTGRES_PASSWORD:-servicesphere}@postgres:5432/servicesphere?sslmode=disable
+    REDIS_URL: redis://redis:6379/0
+    SMTP_HOST: mailpit
+    SMTP_PORT: "1025"
+    PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+    API_URL: http://api:8080
+    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    UPLOAD_DIR: /data/uploads
+  volumes:
+    - uploads:/data/uploads
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: servicesphere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-servicesphere}
+      POSTGRES_DB: servicesphere
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U servicesphere -d servicesphere"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+
+  # Applies migrations once; api and worker start after it succeeds.
+  migrate:
+    <<: *backend
+    entrypoint: ["/app/migrate"]
+    restart: "no"
+    volumes: []
+
+  api:
+    <<: *backend
+    entrypoint: ["/app/api"]
+    environment:
+      <<: *backend-env
+      WORKERS_ENABLED: "false"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *backend
+    entrypoint: ["/app/worker"]
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        API_ORIGIN: http://api:8080
+    image: servicesphere-web:${VERSION:-dev}
+    environment:
+      API_ORIGIN: http://api:8080
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Demo data, clearly labelled (accounts @demo.servicesphere.local).
+  seed:
+    <<: *backend
+    entrypoint: ["/app/seed"]
+    profiles: ["demo"]
+    restart: "no"
+    volumes: []
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  uploads:
