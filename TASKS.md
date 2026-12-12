@@ -76,8 +76,8 @@ Evidence for each status (test names, runs) is in PROJECT_STATUS.md.
 
 | Task | Status |
 |---|---|
-| Dockerfiles (API distroless, web standalone), dev and prod compose, Caddy, backups/restore | Implemented (not executed: no Docker on the dev machine) |
-| CI: Go (Postgres + Redis), frontend, Playwright E2E, Docker builds, govulncheck, npm audit | Implemented (runs after push) |
+| Dockerfiles (API distroless, web standalone), dev and prod compose, Caddy, backups/restore | Implemented (images build in CI; stacks and scripts not run) |
+| CI: Go (Postgres + Redis), frontend, Playwright E2E, Docker builds, govulncheck, npm audit | Verified (all jobs pass on GitHub Actions) |
 | Release/deploy workflow (GHCR, optional SSH deploy) | Implemented (needs a host and secrets) |
 | Dependabot | Implemented |
 | Metrics, tracing, alerting | Not started |

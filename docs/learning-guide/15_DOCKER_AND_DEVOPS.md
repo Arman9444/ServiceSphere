@@ -1,9 +1,11 @@
 # 15 — Docker and DevOps
 
 > **Honesty note: read this first.**
-> Nothing in this chapter has been run on the machine where ServiceSphere was developed. Docker and `make` are not installed there, and the repository has not been pushed, so GitHub Actions has never run either.
 >
-> Everything below is described from the files themselves. `PROJECT_STATUS.md` lists the Dockerfiles, compose files and Makefile as **"Implemented — not executed"**, and the CI workflow as "real result visible only after push". Treat the setup as a careful first draft until a CI run shows it green.
+> - **Has run:** the CI workflow. It passes on GitHub Actions, and part of it builds both Docker images and validates both compose files with `docker compose config`. The first two runs failed, and those failures are described under "Common mistakes" below.
+> - **Has not run:** the compose stacks, the Makefile and the backup scripts. Docker and `make` are not installed on the development machine, and CI does not start the stacks.
+>
+> Read the compose and Makefile sections as a careful first draft, described from the files themselves.
 
 ## What problem it solves
 
@@ -401,7 +403,12 @@ Every Dependabot PR goes through the CI above, so an update that breaks a test i
 - **Expecting Docker to restart an "unhealthy" container.** Plain Docker Engine only *marks* it unhealthy. `restart: unless-stopped` acts only when the process *exits*. Health status is used by `depends_on` and by you (chapter 16).
 - **`docker compose down -v`** when you only meant to stop things. It deletes the `pgdata` volume, and your database with it.
 - **An overly broad `.dockerignore`** that removes files the build embeds (`knowledge/docs/*.md`).
-- **Trusting "it looks right".** These files are syntax-checked but not executed yet. The first real run may need fixes, and that is normal.
+- **Trusting "it looks right".** The first real CI run here needed three fixes, and none of them showed up on the development machine:
+  - `govulncheck` flagged standard-library vulnerabilities in Go 1.27.0. The fix was the `toolchain go1.27.5` line in `go.mod`.
+  - On a fresh checkout `tsc` could not find the Next.js route types. The fix was to run `next typegen` before typechecking.
+  - An E2E check assumed Arial is installed, which is not true on Ubuntu.
+
+  The compose stacks are still unexecuted and may need similar fixes.
 - **Treating `npm audit || true` as a pass.** It only reports; someone has to read the output.
 
 ## Try it yourself

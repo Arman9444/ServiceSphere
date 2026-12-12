@@ -3,7 +3,7 @@
 > **Honesty note: read this first.**
 > ServiceSphere has **never been deployed**. The production compose file, the Caddyfile, the backup scripts and the release workflow exist, and this chapter describes them accurately. However:
 >
-> - none of them has been executed: Docker is not installed on the development machine, and the repository has not been pushed, so GitHub Actions has never run;
+> - none of them has been executed. Docker is not installed on the development machine. CI builds the images but never starts the production stack, and the release workflow runs only on `v*` tags, which have never been pushed;
 > - there is no server, domain or DNS record;
 > - the Stripe adapter and the LLM paths have never run against the real services.
 >

@@ -121,8 +121,9 @@ Honest status at the time of writing (details in [PROJECT_STATUS.md](PROJECT_STA
 | Browser E2E + accessibility (Playwright, Chromium desktop and 360 px) | **Run and passing**: 85 tests, three consecutive full runs against the real API (Firefox/WebKit not run) |
 | Manual API smoke of every module against the seeded database | **Done** (customer, provider, admin flows, assistant SSE) |
 | OpenAPI document | **Generated and validated** with openapi-spec-validator |
-| Docker images, compose stacks, Makefile | **Written, not executed** — Docker and make were not available on the development machine; CI builds the images |
-| GitHub Actions | Runs after the repository is pushed — see the Actions tab for the real result |
+| GitHub Actions CI (Ubuntu) | **Passing**: Go suite with `-race` on pgvector Postgres + Redis (52.0 % statement coverage), AI evaluation, govulncheck clean, frontend checks, Playwright 85/85, Docker builds |
+| Docker images | **Built in CI**; `docker compose config` validates both compose files |
+| Compose stacks, Makefile, backup scripts, deploy workflow | **Written, not run** — Docker and make were not available on the development machine; the deploy workflow runs only on release tags |
 | LLM paths (Gemini/OpenAI) | **Implemented, not exercised** against a real provider — no API key was available |
 | Stripe adapter | **Implemented, not exercised** — needs Stripe test keys |
 | SMTP delivery | Uses a log mailer locally; Mailpit in Docker; real SMTP needs credentials |

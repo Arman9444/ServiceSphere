@@ -13,7 +13,9 @@ Status words (used everywhere in this repo):
 | Verified | Tested **and** exercised end to end against the running system (API smoke with real HTTP and the seeded database) |
 | Deferred | Consciously postponed; reason given |
 
-Environment used for verification: Windows 11, Go 1.27 (tests also run with `-race`), Node 24, Chromium (Playwright), PostgreSQL 17 (no pgvector extension, so vectors use the `real[]` fallback), no Redis server (adapters tested against miniredis), no Docker, no LLM key, no Stripe key. Nothing has run on GitHub Actions yet.
+Environment used for verification: Windows 11, Go 1.27 (tests also run with `-race`), Node 24, Chromium (Playwright), PostgreSQL 17 (no pgvector extension, so vectors use the `real[]` fallback), no Redis server (adapters tested against miniredis), no Docker, no LLM key, no Stripe key.
+
+GitHub Actions (Ubuntu) also runs everything below on each push. Run [48954764508](https://github.com/Arman9444/ServiceSphere/actions/runs/48954764508) (commit `ed235fe`) passed all four jobs: the Go suite with `-race` on `pgvector/pgvector:pg17` (so the pgvector column path) and a real Redis 7, 52.0 % cross-package statement coverage, the AI evaluation on a freshly seeded database, govulncheck (no vulnerabilities), the frontend checks, `npm audit` (0 vulnerabilities), Playwright 85/85, and both Docker image builds.
 
 ## Backend
 
@@ -38,7 +40,7 @@ Environment used for verification: Windows 11, Go 1.27 (tests also run with `-ra
 | Fraud/anomaly rules + review | Tested | `TestScanFlagsExplainsAndNeverPunishes` (found and fixed a float rounding bug) |
 | Ops console (AI usage, settings, eval, jobs, audit, system, announcements) | Verified | smoke + `TestProviderAndAdminAI` |
 | Transactional outbox, job queue, scheduler | Tested | exercised by the money-path test (webhook delivery and refund jobs run through the real queue) |
-| Redis (cache, rate limit, pub/sub) | Tested | Same contract tests for the Redis and in-memory adapters (`cache_test.go`, `ratelimit_test.go`, `pubsub_test.go`); locally against miniredis (Redis protocol, Lua, pub/sub), in CI against a real Redis service (not yet run). Fixed a lost-first-message race in Redis subscribe |
+| Redis (cache, rate limit, pub/sub) | Tested | Same contract tests for the Redis and in-memory adapters (`cache_test.go`, `ratelimit_test.go`, `pubsub_test.go`); locally against miniredis (Redis protocol, Lua, pub/sub), in CI against a real Redis 7 service (passing). Fixed a lost-first-message race in Redis subscribe |
 | Retention job + account-deletion scrubbing | Tested | `TestRetentionAndAccountDeletion` |
 | Rate limiting | Tested | `TestAIRateLimit` |
 | OpenAPI 3.1 + Postman | Tested | Generated from the router (`TestOpenAPI`), validated with openapi-spec-validator |
@@ -50,7 +52,7 @@ All run on deterministic baselines here. LLM paths are **Implemented — needs c
 | # | Feature | Baseline status | Notes |
 |---|---|---|---|
 | 1 | Conversational assistant (EN/BN, 11 tools, confirmations) | Verified | SSE smoke; `TestAssistantBookingNeedsConfirmation`, `TestAssistantConfirmRevalidatesTheSlot`; intents eval |
-| 2 | Semantic hybrid search | Tested | search relevance eval (hit@3 on seeded data); admin switch `TestSearchAndRecommendationSwitches`; pgvector path needs the extension (CI/Docker have it) |
+| 2 | Semantic hybrid search | Tested | search relevance eval (hit@3 on seeded data); admin switch `TestSearchAndRecommendationSwitches`; the pgvector path runs in CI (pgvector image); locally the `real[]` fallback |
 | 3 | Recommendations with reasons | Verified | smoke; admin switch `TestSearchAndRecommendationSwitches` |
 | 4 | Review analyzer | Tested | sentiment eval suite, `reviewai_test.go` |
 | 5 | Intelligent booking on the deterministic engine | Verified | slots come only from the availability engine |
@@ -69,15 +71,17 @@ All run on deterministic baselines here. LLM paths are **Implemented — needs c
 |---|---|---|
 | Public, auth, customer, provider and admin pages wired to the real API | Implemented + server-side smoke | Every page returned 200 for its role and redirected correctly for others (curl against the production build) |
 | Typecheck, lint, unit tests (41), production build | Tested | Run and passing |
-| Browser E2E, accessibility (axe), 360 px layout, reduced motion, CSP | Verified | Playwright against the real API and seeded DB: 85 tests (desktop Chromium + 360 px) passed on three consecutive full runs after fixing two flaky specs. axe finds no serious/critical violations on the scanned pages; no CSP violations; no horizontal overflow; no infinite animation under reduced motion. Not covered: Firefox/WebKit, rendering a real uploaded image |
+| Browser E2E, accessibility (axe), 360 px layout, reduced motion, CSP | Verified | Playwright against the real API and seeded DB: 85 tests (desktop Chromium + 360 px) passed on three consecutive full local runs after fixing two flaky specs, and 85/85 on Linux in CI. axe finds no serious/critical violations on the scanned pages; no CSP violations; no horizontal overflow; no infinite animation under reduced motion. Not covered: Firefox/WebKit, rendering a real uploaded image |
 | Security headers (CSP, nosniff, frame denial, referrer, permissions) on the web app | Tested | `e2e/security.spec.ts`; `/_next/image` refuses remote and localhost URLs (checked with curl) |
 
 ## DevOps
 
 | Area | Status | Notes |
 |---|---|---|
-| Dockerfiles (API, web), compose (dev, prod + Caddy), backups, Makefile | Implemented | Not executed: Docker and make unavailable on this machine. YAML syntax checked; CI builds images and validates compose files |
-| GitHub Actions CI (backend + Redis, frontend, Playwright E2E, Docker builds) / release, Dependabot | Implemented | Real result visible only after push |
+| Dockerfiles (API, web), compose (dev, prod + Caddy), backups, Makefile | Implemented | Both images **build** in CI and `docker compose config` validates both compose files. The stacks themselves, the backup scripts and the Makefile have not been run (no Docker or make on the dev machine) |
+| GitHub Actions CI (backend + Redis, frontend, Playwright E2E, Docker builds) | Verified | All four jobs pass (run 48954764508). The first two runs failed and were fixed: Go 1.27.0 stdlib vulnerabilities (moved to the patched 1.27.5 toolchain), missing generated route types on a fresh checkout, and a font check that assumed Arial on Linux |
+| Release/deploy workflow | Implemented | Runs only on `v*` tags; never triggered. Needs a host and secrets |
+| Dependabot | Implemented | Active: it opened update PRs right after the first push (left for a human to review) |
 
 ## Needs credentials / data
 

@@ -103,9 +103,21 @@ This entry covers the work in this commit series.
   - The learning guide (chapters 00–20) is complete and was updated for every change above.
   - The architecture docs, ADRs, PRD, API contract and threat model were corrected where they disagreed with the code.
 
+## 8. First push and CI
+
+Commits `1e884fa`, `1b6c739`, `ed235fe`.
+
+- Pushed to a private GitHub repository. The first two CI runs failed; each failure was reproduced and fixed:
+  - **govulncheck** found more than ten standard-library vulnerabilities in Go 1.27.0, all fixed in 1.27.5. `go.mod` now pins `toolchain go1.27.5`, and CI installs the latest 1.27.x.
+  - **Frontend typecheck** failed with `Cannot find name 'LayoutProps'` on a fresh checkout, because Next.js generates route types during `next build`. The failure was reproduced locally by removing the generated types. `npm run typecheck` now runs `next typegen` first.
+  - **One E2E check** assumed the Arial font exists. Next.js font fallbacks are `local(Arial)` aliases, and Ubuntu runners do not have Arial. The check now ignores `* Fallback` faces, which are never downloaded.
+- Coverage is now measured across packages (`-coverpkg`). Unit tests in one package exercise code in others, so this gives the honest total: 52.0 % of statements.
+- Run 48954764508 passed all four jobs: Go (with `-race`, pgvector Postgres 17 and Redis 7), frontend, Playwright 85/85, and the Docker image builds.
+- Dependabot opened update PRs straight away. They were left for review, not merged.
+
 ## What has not been run
 
-- Docker images and compose stacks: Docker was not available on the development machine.
-- GitHub Actions: they run only after the repository is pushed.
+- Compose stacks, the Makefile and the backup scripts: Docker and make were not available on the development machine. CI builds the images and validates the compose files, but does not start the stacks.
+- The release/deploy workflow: it runs only on `v*` tags and needs a host and secrets.
 - Real LLM providers and Stripe: no credentials were available.
 - Firefox and WebKit.

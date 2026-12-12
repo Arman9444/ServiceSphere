@@ -60,4 +60,4 @@ Every file path in this guide is relative to the repository root, for example `i
 ## Honest notes about testing and DevOps
 
 - Integration and API tests need `TEST_DATABASE_URL`. Each test creates and drops its own database. Without the variable, these tests are **skipped**, not failed (chapter 14).
-- The Dockerfiles, compose files, Makefile, backup scripts and GitHub Actions workflows exist, but **none of them has been executed** on the development machine. Docker and `make` are not installed there, and the repository has not been pushed yet. Chapters 15 and 16 describe these files as written. ServiceSphere has never been deployed.
+- The CI workflow **runs and passes** on GitHub Actions, and it builds both Docker images. The compose stacks, Makefile, backup scripts and deploy workflow have **not** been run, because Docker and `make` are not installed on the development machine. Chapters 15 and 16 describe those files as written. ServiceSphere has never been deployed.

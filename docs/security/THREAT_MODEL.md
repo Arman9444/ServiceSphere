@@ -129,8 +129,8 @@
 - Go dependencies are declared in `go.mod`; frontend dependencies in `frontend/package.json` / `package-lock.json`.
 - `.github/workflows/ci.yml` runs `govulncheck ./...` (fails the build) and `npm audit --omit=dev --audit-level=high` (report only, does not fail the build) on every push and pull request; `.github/dependabot.yml` opens weekly update PRs for Go modules, npm, GitHub Actions and Docker base images.
 - Container images: distroless static (backend) and the official Node image (web), built on every CI run; there is no image vulnerability scanner.
-- Residual: the workflows have not run yet (the repository was not on GitHub when this was written), and transitive dev-only npm advisories are not gated.
-- Test: CI configuration only (**not executed** here).
+- Residual: transitive dev-only npm advisories are not gated, and there is no image scanner.
+- Test: executed in CI. govulncheck reports no vulnerabilities on Go 1.27.5; the first run caught stdlib CVEs in 1.27.0, which led to the toolchain pin. `npm audit` found 0 vulnerabilities.
 
 ## 6. Data minimisation towards third parties
 
