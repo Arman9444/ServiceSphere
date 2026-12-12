@@ -28,6 +28,10 @@ func (r *Redis) Publish(ctx context.Context, channel string, msg []byte) error {
 
 func (r *Redis) Subscribe(ctx context.Context, channel string) (<-chan []byte, func()) {
 	sub := r.rdb.Subscribe(ctx, channel)
+	// Subscribe does not wait for Redis to confirm; without this, a message
+	// published right after Subscribe returns could be missed. On error the
+	// channel simply stays silent (callers treat live updates as best effort).
+	_, _ = sub.Receive(ctx)
 	out := make(chan []byte, 16)
 	done := make(chan struct{})
 	go func() {

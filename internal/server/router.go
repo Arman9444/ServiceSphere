@@ -15,6 +15,7 @@ import (
 	"github.com/Arman9444/ServiceSphere/internal/booking"
 	"github.com/Arman9444/ServiceSphere/internal/catalog"
 	"github.com/Arman9444/ServiceSphere/internal/notification"
+	"github.com/Arman9444/ServiceSphere/internal/ops"
 	"github.com/Arman9444/ServiceSphere/internal/payment"
 	"github.com/Arman9444/ServiceSphere/internal/platform/httpx"
 	"github.com/Arman9444/ServiceSphere/internal/platform/idempotency"
@@ -153,7 +154,7 @@ func meta(a *app.App) http.HandlerFunc {
 	return func(w http.ResponseWriter, _ *http.Request) {
 		m := map[string]any{
 			"name":            "ServiceSphere API",
-			"version":         "1.0.0",
+			"version":         ops.Version,
 			"environment":     a.Cfg.Env,
 			"payment_gateway": a.Payments.GatewayName(),
 			"currency":        "BDT",

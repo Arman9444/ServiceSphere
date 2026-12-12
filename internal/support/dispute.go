@@ -2,8 +2,12 @@ package support
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -197,7 +201,57 @@ func (s *Service) brief(ctx context.Context, d *Dispute) supportai.Brief {
 	_ = s.pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM disputes WHERE opened_by = $1), (SELECT count(*) FROM bookings WHERE customer_id = $1)`, d.customerID).
 		Scan(&cDisputes, &cBookings)
 	f.CustomerStats = fmt.Sprintf("%d bookings, %d disputes opened in total", cBookings, cDisputes)
-	return s.ai.DisputeBrief(ctx, f)
+	// The brief depends only on these facts, so it is generated once per
+	// version of them, not on every admin page view (each LLM call costs money).
+	raw, _ := json.Marshal(f)
+	sum := sha256.Sum256(raw)
+	key := hex.EncodeToString(sum[:])
+	if b, ok := s.briefs.get(key); ok {
+		return b
+	}
+	b := s.ai.DisputeBrief(ctx, f)
+	s.briefs.put(key, b)
+	return b
+}
+
+// briefCache keeps recent dispute briefs in memory, keyed by a hash of their
+// facts. Entries expire after 6 hours; the map is capped.
+type briefCache struct {
+	mu sync.Mutex
+	m  map[string]briefEntry
+}
+
+type briefEntry struct {
+	b  supportai.Brief
+	at time.Time
+}
+
+const briefTTL = 6 * time.Hour
+
+func (c *briefCache) get(key string) (supportai.Brief, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	e, ok := c.m[key]
+	if !ok || time.Since(e.at) > briefTTL {
+		return supportai.Brief{}, false
+	}
+	return e.b, true
+}
+
+func (c *briefCache) put(key string, b supportai.Brief) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.m == nil {
+		c.m = map[string]briefEntry{}
+	}
+	if len(c.m) >= 500 {
+		for k, e := range c.m {
+			if time.Since(e.at) > briefTTL || len(c.m) >= 500 {
+				delete(c.m, k)
+			}
+		}
+	}
+	c.m[key] = briefEntry{b: b, at: time.Now()}
 }
 
 var dhaka = func() *time.Location {

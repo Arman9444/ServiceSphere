@@ -22,6 +22,11 @@
 
 name: servicesphere
 
+# Rotate every container's logs (Docker's default json-file never rotates).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
 x-backend: &backend
   image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}-api:${IMAGE_TAG:?set IMAGE_TAG}
   environment: &backend-env
@@ -53,9 +58,10 @@ x-backend: &backend
     - uploads:/data/uploads
   networks: [internal]
   restart: unless-stopped
-  logging:
-    driver: json-file
-    options: { max-size: "20m", max-file: "5" }
+  # Longer than SHUTDOWN_TIMEOUT (20 s) so in-flight requests and jobs finish
+  # before Docker sends SIGKILL (its default grace period is 10 s).
+  stop_grace_period: 30s
+  logging: *logging
 
 services:
   caddy:
@@ -76,6 +82,7 @@ services:
       api: { condition: service_healthy }
       web: { condition: service_started }
     restart: unless-stopped
+    logging: *logging
 
   postgres:
     image: pgvector/pgvector:pg17
@@ -93,6 +100,8 @@ services:
       retries: 10
     restart: unless-stopped
     shm_size: 256mb
+    stop_grace_period: 60s
+    logging: *logging
 
   redis:
     image: redis:7-alpine
@@ -104,6 +113,7 @@ services:
       timeout: 3s
       retries: 10
     restart: unless-stopped
+    logging: *logging
 
   migrate:
     <<: *backend
@@ -138,6 +148,7 @@ services:
     depends_on:
       api: { condition: service_healthy }
     restart: unless-stopped
+    logging: *logging
 
   # Daily logical backup with 14-day retention. Restore: scripts/restore.sh.
   backup:
@@ -157,6 +168,7 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
     restart: unless-stopped
+    logging: *logging
 
 networks:
   internal:

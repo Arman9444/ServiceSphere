@@ -37,6 +37,7 @@ x-backend: &backend
     redis:
       condition: service_healthy
   restart: unless-stopped
+  stop_grace_period: 30s # > SHUTDOWN_TIMEOUT (20 s), so shutdown is not cut short
 
 services:
   postgres:

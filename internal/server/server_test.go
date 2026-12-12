@@ -1116,3 +1116,123 @@ func TestSearchAndRecommendationSwitches(t *testing.T) {
 		t.Fatalf("recommendations with switch off = %+v, want popularity without cold start", rec.Meta)
 	}
 }
+
+// TestRefreshTokenReuseRevokesTheSession: refresh tokens rotate, and
+// presenting an already-used one (a sign of theft) ends the whole session.
+func TestRefreshTokenReuseRevokesTheSession(t *testing.T) {
+	e := newEnv(t)
+	email := e.account(e.fx.User("customer"))
+	c := e.anon()
+	c.noCSRF = true
+	refresh := func(token string) (int, string) {
+		t.Helper()
+		c.http.Jar, _ = cookiejar.New(nil) // token in the body only, like a mobile client
+		st, body := c.do("POST", "/auth/refresh", map[string]string{"refresh_token": token}, "X-Client", "api")
+		var v struct {
+			Data struct {
+				RefreshToken string `json:"refresh_token"`
+			} `json:"data"`
+		}
+		_ = json.Unmarshal(body, &v)
+		return st, v.Data.RefreshToken
+	}
+	st, body := c.do("POST", "/auth/login", map[string]string{"email": email, "password": testPassword}, "X-Client", "api")
+	var login struct {
+		Data struct {
+			RefreshToken string `json:"refresh_token"`
+		} `json:"data"`
+	}
+	decode(t, http.StatusOK, st, body, nil)
+	_ = json.Unmarshal(body, &login)
+	r1 := login.Data.RefreshToken
+	if r1 == "" {
+		t.Fatalf("login with X-Client: api returned no refresh token: %s", body)
+	}
+
+	st, r2 := refresh(r1)
+	if st != http.StatusOK || r2 == "" || r2 == r1 {
+		t.Fatalf("first refresh = %d (rotated %v)", st, r2 != r1)
+	}
+	if st, _ := refresh(r1); st != http.StatusUnauthorized {
+		t.Fatalf("reusing a rotated refresh token = %d, want 401", st)
+	}
+	// The reuse revoked the session, so the legitimate newer token is dead too.
+	if st, _ := refresh(r2); st != http.StatusUnauthorized {
+		t.Fatalf("refresh after reuse detection = %d, want 401 (session revoked)", st)
+	}
+	if st, _ := refresh("not-a-token"); st != http.StatusUnauthorized {
+		t.Fatalf("garbage refresh token = %d, want 401", st)
+	}
+}
+
+// TestLoginLockout: repeated wrong passwords lock the account for a while,
+// and while locked even the right password is refused.
+func TestLoginLockout(t *testing.T) {
+	e := newEnv(t)
+	email := e.account(e.fx.User("customer"))
+	c := e.anon()
+	for i := 0; i < 10; i++ {
+		if st, body := c.do("POST", "/auth/login", map[string]string{"email": email, "password": "wrong-password-1"}); st != http.StatusUnauthorized {
+			t.Fatalf("wrong password #%d = %d %s, want 401", i+1, st, body)
+		}
+	}
+	st, body := c.do("POST", "/auth/login", map[string]string{"email": email, "password": testPassword})
+	if st != http.StatusTooManyRequests || errCode(body) != "account_locked" {
+		t.Fatalf("correct password while locked = %d %s, want 429 account_locked", st, body)
+	}
+	// After the lock expires the right password works again.
+	if _, err := e.pool.Exec(context.Background(), `UPDATE users SET locked_until = now() - interval '1 second' WHERE email = $1`, email); err != nil {
+		t.Fatal(err)
+	}
+	if st, body := c.do("POST", "/auth/login", map[string]string{"email": email, "password": testPassword}); st != http.StatusOK {
+		t.Fatalf("login after the lock expired = %d %s", st, body)
+	}
+}
+
+// TestIdempotentBookingReplay: a retried POST /bookings with the same
+// Idempotency-Key returns the stored response instead of booking twice.
+func TestIdempotentBookingReplay(t *testing.T) {
+	e := newEnv(t)
+	_, providerID := e.fx.Provider()
+	svc := e.fx.Service(providerID, e.fx.Category(), "Deep cleaning")
+	custID := e.fx.User("customer")
+	c := e.login(custID)
+	loc, _ := time.LoadLocation("Asia/Dhaka")
+	d := time.Now().In(loc).AddDate(0, 0, 3)
+	start := time.Date(d.Year(), d.Month(), d.Day(), 12, 0, 0, 0, loc)
+
+	post := func(key string, starts time.Time) (int, []byte, http.Header) {
+		t.Helper()
+		b, _ := json.Marshal(map[string]any{"service_id": svc, "starts_at": starts})
+		req, _ := http.NewRequest("POST", e.srv.URL+"/api/v1/bookings", bytes.NewReader(b))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set(auth.CSRFHeader, c.csrf())
+		req.Header.Set("Idempotency-Key", key)
+		res, err := c.http.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		out, _ := io.ReadAll(res.Body)
+		return res.StatusCode, out, res.Header
+	}
+	key := uuid.NewString()
+	st1, body1, h1 := post(key, start)
+	if st1 != http.StatusCreated || h1.Get("Idempotent-Replayed") != "" {
+		t.Fatalf("first request = %d %s (replayed=%q)", st1, body1, h1.Get("Idempotent-Replayed"))
+	}
+	st2, body2, h2 := post(key, start)
+	if st2 != st1 || !bytes.Equal(body1, body2) || h2.Get("Idempotent-Replayed") != "true" {
+		t.Fatalf("replay = %d replayed=%q, want the stored %d response", st2, h2.Get("Idempotent-Replayed"), st1)
+	}
+	if n := countBookings(t, e.pool, custID); n != 1 {
+		t.Fatalf("bookings after a replay = %d, want 1", n)
+	}
+	// Same key, different request: a client bug, rejected.
+	if st, body, _ := post(key, start.Add(2*time.Hour)); st != http.StatusUnprocessableEntity || errCode(body) != "idempotency_key_reused" {
+		t.Fatalf("key reused for another request = %d %s, want 422 idempotency_key_reused", st, body)
+	}
+	if st, body, _ := post("short", start.Add(4*time.Hour)); st != http.StatusBadRequest && st != http.StatusUnprocessableEntity {
+		t.Fatalf("too-short key = %d %s, want 400/422", st, body)
+	}
+}

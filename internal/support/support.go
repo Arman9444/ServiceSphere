@@ -46,6 +46,7 @@ type Service struct {
 	refunds  Refunds
 	bookings *booking.Service
 	policy   func(ctx context.Context, question string) string // RAG lookup for reply drafts (optional)
+	briefs   briefCache
 }
 
 func NewService(pool *pgxpool.Pool, log *slog.Logger, ai *supportai.Assistant, store *embedding.Store, n Notifier, r Refunds, b *booking.Service) *Service {

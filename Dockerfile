@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# ServiceSphere backend image: one image, five static binaries.
+# ServiceSphere backend image: one image, six static binaries.
 #
 #   /app/api          HTTP API (also runs workers unless WORKERS_ENABLED=false)
 #   /app/worker       background workers only (job queue, outbox, scheduler)

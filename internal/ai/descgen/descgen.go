@@ -16,6 +16,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -217,6 +218,12 @@ var digitsRe = regexp.MustCompile(`\d[\d,]*(?:\.\d+)?`)
 
 // scrub removes sentences with unsupported claims or numbers.
 func scrub(text, allowed string) (string, int) {
+	// Numbers the provider actually gave (exact match: "25" is not allowed
+	// just because the price is "2500").
+	knownNums := map[string]bool{}
+	for _, n := range digitsRe.FindAllString(allowed, -1) {
+		knownNums[strings.ReplaceAll(n, ",", "")] = true
+	}
 	lines := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
 	removed := 0
 	var keptLines []string
@@ -232,7 +239,7 @@ func scrub(text, allowed string) (string, int) {
 				}
 			}
 			for _, n := range digitsRe.FindAllString(low, -1) {
-				if !strings.Contains(allowed, n) && !strings.Contains(allowed, strings.ReplaceAll(n, ",", "")) {
+				if !knownNums[strings.ReplaceAll(n, ",", "")] {
 					bad = true
 					break
 				}
@@ -251,11 +258,16 @@ func scrub(text, allowed string) (string, int) {
 }
 
 // splitKeep splits a line into sentences, keeping their punctuation.
+// A '.' between two digits ("1.5 hours") is a decimal point, not a sentence end.
 func splitKeep(line string) []string {
 	var out []string
 	var b strings.Builder
-	for _, r := range line {
+	rs := []rune(line)
+	for i, r := range rs {
 		b.WriteRune(r)
+		if r == '.' && i > 0 && i+1 < len(rs) && unicode.IsDigit(rs[i-1]) && unicode.IsDigit(rs[i+1]) {
+			continue
+		}
 		if r == '.' || r == '!' || r == '?' || r == '।' {
 			out = append(out, strings.TrimSpace(b.String()))
 			b.Reset()
