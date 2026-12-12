@@ -146,12 +146,19 @@ var areas = map[string]string{
 	"মিরপুর": "Dhaka", "উত্তরা": "Dhaka", "ধানমন্ডি": "Dhaka", "গুলশান": "Dhaka", "বনানী": "Dhaka", "মোহাম্মদপুর": "Dhaka",
 }
 
+// areaEN gives Bangla area names their canonical (English) spelling, which
+// is how areas are stored in listings and shown as filter chips.
+var areaEN = map[string]string{"মিরপুর": "Mirpur", "উত্তরা": "Uttara", "ধানমন্ডি": "Dhanmondi", "গুলশান": "Gulshan", "বনানী": "Banani", "মোহাম্মদপুর": "Mohammadpur"}
+
 // FindLocation returns (city, area) mentioned in text. Bangla locative
 // suffixes ("ঢাকায়", "মিরপুরে") are tolerated.
 func FindLocation(text string) (city, area string) {
 	norm := " " + strings.Join(Words(text), " ") + " "
 	for a, c := range areas {
 		if containsWord(norm, a) {
+			if en, ok := areaEN[a]; ok {
+				return c, en
+			}
 			return c, titleCase(a)
 		}
 	}

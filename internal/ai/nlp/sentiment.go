@@ -49,7 +49,7 @@ func weights(m map[float64]string) map[string]float64 {
 var aspectLexicon = map[string][]string{
 	"punctuality":     {"late", "on time", "punctual", "delay", "delayed", "wait", "waited", "waiting", "early", "arrived", "hours late", "no show", "came", "দেরি", "দেরিতে", "সময়মতো", "সময়"},
 	"quality":         {"quality", "repair", "fixed", "work", "workmanship", "solved", "problem", "properly", "works", "came back", "skilled", "issue", "job", "result", "কাজ", "মান", "ঠিক"},
-	"price":           {"price", "pricing", "cost", "charge", "charged", "expensive", "cheap", "affordable", "overpriced", "value", "money", "hidden charges", "fee", "দাম", "টাকা", "খরচ"},
+	"price":           {"price", "pricing", "cost", "charge", "charged", "expensive", "cheap", "affordable", "overpriced", "overcharged", "overcharge", "overcharging", "value", "money", "hidden charges", "fee", "দাম", "টাকা", "খরচ"},
 	"communication":   {"communication", "explained", "explain", "call", "calls", "answer", "updated", "informed", "informing", "responded", "reply", "questions", "যোগাযোগ", "ফোন"},
 	"professionalism": {"professional", "unprofessional", "polite", "rude", "courteous", "respectful", "behaviour", "behavior", "manners", "attitude", "friendly", "ভদ্র", "অভদ্র", "ব্যবহার"},
 	"cleanliness":     {"clean", "cleaned", "tidy", "mess", "messy", "dirty", "spotless", "cleanup", "পরিষ্কার", "ময়লা", "নোংরা"},

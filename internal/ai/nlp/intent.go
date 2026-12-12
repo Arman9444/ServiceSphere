@@ -55,6 +55,15 @@ func ClassifyIntent(text string) Intent {
 			return IntentPolicy
 		}
 	}
+	// Bangla: "বাতিল করলে টাকা ফেরত পাব?" asks about the policy; a Bangla
+	// conditional ("করলে" = "if I do") or a refund word marks it as a question.
+	if strings.Contains(s, "বাতিল") && !reBookingRef.MatchString(text) {
+		for _, q := range []string{"ফেরত", "রিফান্ড", "নীতি", "নিয়ম", "করলে", "কত টাকা", "কিভাবে", "কীভাবে"} {
+			if strings.Contains(s, q) {
+				return IntentPolicy
+			}
+		}
+	}
 	for _, r := range intentRules {
 		for _, p := range r.phrases {
 			needle := " " + strings.TrimSpace(p) + " "

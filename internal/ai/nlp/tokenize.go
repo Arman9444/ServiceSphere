@@ -170,3 +170,6 @@ func Truncate(s string, n int) string {
 	}
 	return strings.TrimSpace(string(r[:n-1])) + "…"
 }
+
+// IsStopword reports whether w (lowercase) is an English or Bangla stopword.
+func IsStopword(w string) bool { return stopwords[w] }

@@ -121,7 +121,7 @@ func (g *Gemini) buildRequest(req Request) gemRequest {
 	if len(req.Tools) > 0 {
 		t := gemTool{}
 		for _, d := range req.Tools {
-			t.FunctionDeclarations = append(t.FunctionDeclarations, gemFuncDecl{Name: d.Name, Description: d.Description, Parameters: d.Parameters})
+			t.FunctionDeclarations = append(t.FunctionDeclarations, gemFuncDecl{Name: d.Name, Description: d.Description, Parameters: geminiSchema(d.Parameters)})
 		}
 		out.Tools = []gemTool{t}
 	}
@@ -262,4 +262,38 @@ func (e *GeminiEmbedder) Embed(ctx context.Context, texts []string, kind EmbedKi
 		out[i] = Normalize(em.Values)
 	}
 	return out, nil
+}
+
+// geminiSchema keeps only the schema keywords Gemini's function declarations
+// accept. Our own validator (package agent) still enforces the full schema.
+func geminiSchema(in map[string]any) map[string]any {
+	if in == nil {
+		return nil
+	}
+	out := map[string]any{}
+	for k, v := range in {
+		switch k {
+		case "type", "description", "required", "enum":
+			out[k] = v
+		case "format":
+			if v == "date-time" {
+				out[k] = v
+			}
+		case "items":
+			if m, ok := v.(map[string]any); ok {
+				out[k] = geminiSchema(m)
+			}
+		case "properties":
+			if m, ok := v.(map[string]any); ok {
+				props := map[string]any{}
+				for name, p := range m {
+					if pm, ok := p.(map[string]any); ok {
+						props[name] = geminiSchema(pm)
+					}
+				}
+				out[k] = props
+			}
+		}
+	}
+	return out
 }

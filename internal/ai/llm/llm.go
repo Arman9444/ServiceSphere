@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -179,3 +180,13 @@ func CostMicros(model string, u Usage) int64 {
 
 // EstimateTokens is a rough count (~4 chars/token) used when a vendor does not report usage.
 func EstimateTokens(s string) int { return (len([]rune(s)) + 3) / 4 }
+
+// ExtractJSON trims code fences or prose around the outermost JSON object in a
+// model reply. Callers must still validate the decoded value.
+func ExtractJSON(s string) string {
+	start, end := strings.Index(s, "{"), strings.LastIndex(s, "}")
+	if start < 0 || end <= start {
+		return s
+	}
+	return s[start : end+1]
+}
