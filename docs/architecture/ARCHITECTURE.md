@@ -63,10 +63,12 @@ cmd/
   migrate/      apply / inspect migrations
   seed/         demo data (clearly labelled demo accounts)
   aieval/       offline AI evaluation report
+  healthcheck/  tiny HTTP probe used by the container HEALTHCHECK (distroless has no curl)
 internal/
   app/          composition root: builds every dependency once (manual DI)
   platform/     cross-cutting infrastructure
     config/ database/ cache/ httpx/ middleware/ logger/ ratelimit/ validate/ apperr/ mailer/ storage/
+    idempotency/ pubsub/ reqctx/
   auth/         passwords, JWT, sessions, refresh rotation, email/password tokens, RBAC
   user/         profiles, admin user management, account deletion
   catalog/      categories, services, images, favourites
@@ -77,7 +79,8 @@ internal/
   notification/ in-app notifications, live stream, email jobs
   support/      tickets, messages, disputes
   analytics/    dashboards, statistical forecasting, churn, cancellation model
-  fraud/        explainable rules + statistical anomaly scoring, flags
+  fraud/        explainable rules, risk scores, flags for human review (never auto-bans)
+  ops/          admin overview, AI settings, evaluation runs, announcements, job inspection
   audit/        audit log writer/reader
   events/       transactional outbox + dispatcher
   jobs/         Postgres job queue (SKIP LOCKED), retries, dead-letter, scheduler
@@ -86,13 +89,13 @@ internal/
   ai/
     llm/          provider-neutral LLM interface; gemini, openai adapters; router with fallback; usage + quota
     embedding/    embedder interface; gemini, openai, local hashing embedder
-    vectorstore/  pgvector store (+ real[] fallback when extension missing)
-    prompts/      versioned prompt templates (embedded files)
+    embedding/    also the vector store: pgvector when installed, real[] + Go cosine fallback otherwise
     rag/          ingestion, chunking, retrieval, grounded answers with citations
     agent/        tool registry, schemas, validation, authorization, bounded execution loop, pending actions
     assistant/    customer assistant orchestration (LLM mode + deterministic baseline mode)
     nlp/          deterministic NLP: tokeniser, date/time parser (EN + BN), sentiment lexicon, intent rules
-    reviewai/ supportai/ describe/ insights/   feature-specific AI services
+    reviewai/ supportai/ descgen/ bizai/   feature-specific AI services (reviews, support triage,
+                  description generator, provider business insights)
     eval/         evaluation datasets + metrics
   server/       router wiring
 migrations/     numbered SQL files, embedded into the binary
@@ -127,7 +130,7 @@ sequenceDiagram
 
 * **Booking overlap**: `EXCLUDE USING gist (provider_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE (status in active set)`. Application code also takes `SELECT … FOR UPDATE` on the provider row so slot validation and insert are serialized per provider; the constraint catches anything the application misses (SQLSTATE `23P01` → HTTP 409).
 * **Events**: services insert `outbox_events` rows in the same transaction as the state change. A dispatcher turns events into jobs (`jobs` table) with a unique `(event_id, handler)` key, so a crash can never lose or duplicate an event's side effects beyond at-least-once execution of idempotent handlers.
-* **Payments**: idempotency keys on initiation, `UNIQUE(provider, event_id)` on webhook events, state transitions guarded by `WHERE status = expected`.
+* **Payments**: idempotency keys on initiation, `UNIQUE(gateway, event_id)` on webhook events, state transitions guarded by `WHERE status = expected`.
 
 ## 6. AI architecture
 
@@ -143,7 +146,7 @@ flowchart TB
     T -->|principal from session, never from LLM| SVC[domain services]
     T --> AL[(ai_tool_calls audit)]
     T -->|create/cancel booking| PA[(ai_pending_actions)<br/>human confirmation]
-    RAG[rag retriever] --> VS[vectorstore: pgvector] & FTS[Postgres full-text]
+    RAG[rag retriever] --> VS[embedding store: pgvector or real[] fallback] & FTS[Postgres full-text]
 ```
 
 Principles:
@@ -152,26 +155,29 @@ Principles:
 2. **Every AI feature has a baseline** that runs without API keys (lexicon sentiment, keyword intent rules, hashing embeddings, extractive RAG, template descriptions, rule-based insights). Responses carry `"engine": "llm" | "baseline"` so the UI and the evaluation report never confuse the two.
 3. **Provider-neutral.** Features depend on `llm.Client` and `embedding.Embedder`; adapters live in one place.
 4. **Budgeted.** Per-user daily request/token quotas, a global daily cost cap, timeouts, retries with backoff, and usage logging with cost estimates.
-5. **Untrusted text stays data.** Retrieved documents and user messages are delimited and labelled; tool arguments are schema-validated; identity for tool calls comes from the authenticated session.
+5. **Untrusted text stays data.** Review, ticket and triage text is wrapped in `<<<` … `>>>` delimiters; RAG passages are numbered and the system prompt says they are data, not instructions; tool arguments are schema-validated; identity for tool calls comes from the authenticated session; and LLM output is validated (JSON schema, grounding checks) before use. See `docs/security/THREAT_MODEL.md` for what this does and does not stop.
 
 ## 7. Deployment topology
 
 ```
-            Internet
-               │ HTTPS (Caddy: automatic TLS, gzip, security headers)
-        ┌──────┴───────┐
-        │   frontend   │  Next.js standalone server :3000  (/api/* → api:8080)
-        └──────┬───────┘
-               │
-        ┌──────┴───────┐       ┌──────────┐
-        │     api      │──────►│  redis   │
-        │  (+workers)  │       └──────────┘
-        └──────┬───────┘
-               │
-        ┌──────┴───────┐   nightly pg_dump → backups volume
-        │  postgres    │
-        │  (pgvector)  │
-        └──────────────┘
+                    Internet
+                       │ HTTPS
+              ┌────────┴────────┐
+              │      caddy      │  automatic TLS, HSTS
+              └───┬─────────┬───┘
+   /api/*, /uploads/*        │ everything else (compressed)
+                  │     ┌────┴─────┐
+                  │     │   web    │  Next.js standalone :3000
+                  │     └──────────┘
+           ┌──────┴──────┐    ┌──────────┐
+           │     api     │───►│  redis   │  rate limits, cache, pub/sub
+           └──────┬──────┘    └──────────┘
+           ┌──────┴──────┐
+           │   worker    │  jobs, outbox, scheduler (WORKERS_ENABLED on the api is false)
+           └──────┬──────┘
+           ┌──────┴──────┐   backup service: daily pg_dump → backups volume
+           │  postgres   │   pgvector image (the extension is optional; see ADR-013)
+           └─────────────┘
 ```
 
-Docker Compose files: `docker-compose.yml` (development: postgres, redis, mailpit, api, worker, frontend) and `deployments/docker-compose.prod.yml` (Caddy + hardened settings).
+Docker Compose files: `docker-compose.yml` (development: postgres, redis, mailpit, migrate, api, worker, web, and a `demo` profile with the seeder) and `deploy/docker-compose.prod.yml` (Caddy, internal network, backups). CI/CD: `.github/workflows/ci.yml` and `deploy.yml`.

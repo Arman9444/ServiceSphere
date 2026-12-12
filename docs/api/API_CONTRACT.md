@@ -1,8 +1,8 @@
 # ServiceSphere API contract (v1)
 
 This is the human-readable contract between the Go API and the Next.js frontend.
-The machine-readable version is `api/openapi.yaml` (served at `/api/openapi.yaml`, UI at `/api/docs`).
-When the two disagree, the Go handler is the source of truth — fix the docs.
+The machine-readable version is `api/openapi.yaml` (OpenAPI 3.1, served at `/api/openapi.yaml`, UI at `/api/docs`), with a matching Postman collection in `api/postman_collection.json`. Both are **generated** from the router and the Go types by `UPDATE_OPENAPI=1 go test ./internal/server -run TestOpenAPI`; the same test fails in CI when a route is undocumented or the files are stale.
+When this page and the code disagree, the Go handler is the source of truth — fix the docs.
 
 Base path: `/api/v1`. All bodies are JSON unless stated otherwise.
 
@@ -19,7 +19,7 @@ Base path: `/api/v1`. All bodies are JSON unless stated otherwise.
 | Time | RFC 3339 with offset. Provider schedules are in the provider's timezone (default `Asia/Dhaka`) |
 | Auth (browser) | Cookies set by login: `ss_access` (HttpOnly), `ss_refresh` (HttpOnly, path `/api/v1/auth`), `ss_csrf` (readable) |
 | CSRF | Every non-GET request with cookies must send header `X-CSRF-Token: <value of ss_csrf cookie>`. `GET /auth/csrf` issues one if missing |
-| Token refresh | On 401 with code `token_expired`, call `POST /auth/refresh` once, then retry. If refresh fails → logged out |
+| Token refresh | On 401 with code `token_expired`, call `POST /auth/refresh` once, then retry. If refresh fails → logged out. A 401 `token_invalid` (bad signature, malformed token) or `unauthorized` (no token) means: do not retry, sign in again |
 | Idempotency | `POST /bookings` and `POST /bookings/{id}/payments` accept `Idempotency-Key: <uuid>`; a replay returns the stored response with header `Idempotent-Replayed: true` |
 | AI responses | Every AI payload carries `"engine": "llm" | "baseline"` so the UI can label it honestly ("AI" vs "Smart rules") |
 
@@ -64,7 +64,7 @@ Demo accounts (seed): password `ServiceSphere#2026` — `admin@demo.servicespher
 - `GET /services/{idOrSlug}` → `Listing`
 - Provider workspace: `GET|POST /provider/services`, `GET|PATCH|DELETE /provider/services/{id}`, `POST /provider/services/{id}/images` (multipart `file`, `alt_text`), `DELETE /provider/services/{id}/images/{imageId}`
 - Favourites (customer): `GET /me/favorites` → `{services: Listing[], providers: Profile[]}`, `PUT|DELETE /me/favorites/{service|provider}/{id}`
-- Admin: `POST /admin/categories`, `PUT|DELETE /admin/categories/{id}`, `GET /admin/services?status&q`, `PATCH /admin/services/{id}/moderation {status: active|suspended, note}`
+- Admin: `GET /admin/categories` (includes inactive categories), `POST /admin/categories`, `PUT|DELETE /admin/categories/{id}`, `GET /admin/services?status&q`, `PATCH /admin/services/{id}/moderation {status: active|suspended, note}`
 
 ### Providers — `internal/provider/provider.go` (`Profile`, `WeeklyRule`, `Exception`, `Document`)
 - `GET /providers?q&city&category&verified&sort`, `GET /providers/compare?ids=a,b,c`, `GET /providers/{idOrSlug}`, `GET /providers/{id}/availability`
@@ -99,9 +99,9 @@ Use `allowed_actions` from the API to render buttons.
 
 ---
 
-## 2. Remaining modules (contract fixed; implementation in progress)
+## 2. AI, discovery, support and operations modules
 
-Shapes below are binding — the backend is being built to match them.
+These modules are implemented and covered by the API tests in `internal/server/server_test.go` (see `PROJECT_STATUS.md` for what is verified and what still needs credentials).
 
 ### Search & discovery
 `GET /services` (public) — list / search active services.
@@ -170,7 +170,7 @@ Ticket object: `{id, reference, subject, status: open|pending|resolved|closed, c
 - `POST /support/tickets {subject, body, booking_id?}` → 201 Ticket (category/urgency/department filled by triage; duplicates linked)
 - `GET /support/tickets?status&page` (own), `GET /support/tickets/{id}`, `POST /support/tickets/{id}/messages {body}`
 - Admin: `GET /admin/tickets?status&urgency&category&department&q&page`, `GET /admin/tickets/{id}` (adds `ai: {summary, suggested_reply, duplicates: [{id, reference, subject, similarity}], engine}`),
-  `PATCH /admin/tickets/{id} {status?, urgency?, category?, department?, assignee_id?}`, `POST /admin/tickets/{id}/messages {body, internal}`, `POST /admin/tickets/{id}/suggest-reply` → `{engine, reply}` (draft only; an admin must send it)
+  `PATCH /admin/tickets/{id} {status?, urgency?, category?, department?, assignee_id?, unassign?: bool}` (`unassign: true` clears the assignee), `POST /admin/tickets/{id}/messages {body, internal}`, `POST /admin/tickets/{id}/suggest-reply` → `{engine, reply}` (draft only; an admin must send it)
 
 ### Disputes (human decides money)
 Dispute object: `{id, booking_id, booking_reference, service_title, customer_name, provider_name, amount_paid_cents, reason, details, status: open|under_review|resolved_refund|resolved_no_refund, resolution_note, refund_id, created_at, decided_at, provider_response?}`
@@ -226,9 +226,9 @@ Flag: `{id, subject_type: user|provider|review|payment, subject_id, subject_labe
 
 ### Admin AI & operations
 - `GET /admin/ai/overview` → `{providers: {chat: "gemini"|"openai"|"none", embeddings: "gemini"|"openai"|"local"}, usage_today: {requests, tokens, cost_usd}, usage_series: [{date, requests, tokens, cost_usd, fallbacks}], by_feature: [{feature, requests, llm, baseline, errors}], review_sentiment: {positive, neutral, negative}, top_aspects: [{aspect, score}], open_fraud_flags, churn_at_risk, latest_eval: EvalReport|null}`
-- `GET /admin/ai/settings`, `PUT /admin/ai/settings {features: {assistant: true, ...}, daily_user_requests, daily_user_tokens, monthly_budget_usd}`
-- `POST /admin/ai/eval` → runs the offline evaluation suite → `EvalReport {id, ran_at, engine, suites: [{name, cases, passed, metric, value}]}`; `GET /admin/ai/eval` latest
+- `GET /admin/ai/settings`, `PUT /admin/ai/settings {features: {assistant: true, ...}, daily_user_requests, daily_user_tokens, daily_budget_usd | monthly_budget_usd}` (monthly is converted to a daily budget ÷ 30). The `search` and `recommendations` switches control semantic matching and personalisation (no LLM); the others control LLM use.
+- `POST /admin/ai/eval` → runs the offline evaluation suite → `EvalReport {id, ran_at, engine, passed, duration, suites: [{name, engine, cases, passed, skipped, metric, value, threshold, pass, status: "pass"|"fail"|"skipped", failures}]}`; `GET /admin/ai/eval` latest. A suite whose cases were all skipped reports `status: "skipped"`, never a pass with value 0.
 - `GET /admin/audit-logs?action&entity_type&actor_id&page`
-- `GET /admin/jobs?status=dead|failed|pending|running&page`, `POST /admin/jobs/{id}/retry`
+- `GET /admin/jobs?status=dead|failed|pending|running|done&page`, `POST /admin/jobs/{id}/retry`
 - `GET /admin/system` → `{database: {...pool stats}, queue: {pending, running, dead}, outbox_lag_seconds, redis, version, uptime_seconds}`
 - `GET /announcements` (public, active for role) ; admin `GET|POST /admin/announcements`, `PATCH|DELETE /admin/announcements/{id}`

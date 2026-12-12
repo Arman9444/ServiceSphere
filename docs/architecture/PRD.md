@@ -47,7 +47,7 @@ Register as provider → submit verification documents → admin approves → cr
 Customer cancels a confirmed booking. Cancellation policy (deterministic) computes refund: ≥24h before start → 100%, <24h → 50%, provider-initiated → 100%. Refund is executed through the gateway; disputes always go to a human admin.
 
 ### J5 — Admin trust & safety
-Fraud rules flag "7 bookings in 1 hour then cancelled". Admin reviews evidence and dismisses or confirms; no automatic bans.
+Fraud rules flag patterns such as "6+ bookings within one hour" (`booking_velocity`) or "4+ cancellations in 30 days" (`customer_cancellation_abuse`). Admin reviews evidence and dismisses or confirms; no automatic bans.
 
 ## 4. Functional requirements (summary)
 
@@ -66,7 +66,7 @@ Fraud rules flag "7 bookings in 1 hour then cancelled". Admin reviews evidence a
 | Support | Tickets with messages, AI triage, disputes linked to bookings, admin resolution |
 | Analytics | Customer, provider and admin dashboards; forecasts clearly labelled as predictions |
 | Admin | User management, verification, moderation, refunds, disputes, fraud flags, announcements, audit log, AI settings, knowledge base, background job monitor |
-| AI | 12 feature areas (see `AI_FEATURES.md` in this folder) |
+| AI | 12 feature areas (see `docs/ai/AI_FEATURES.md`) |
 
 ## 5. Non-functional requirements
 
@@ -77,7 +77,7 @@ Fraud rules flag "7 bookings in 1 hour then cancelled". Admin reviews evidence a
 | Performance | p95 < 150 ms for cached/simple reads, < 400 ms for search on a laptop-sized dataset; measured with Go benchmarks and a load script |
 | Availability | Graceful shutdown, health/readiness probes, background jobs survive restarts (Postgres-backed queue) |
 | Degradation | App works **without** AI API keys (deterministic baselines) and **without** Redis (in-memory rate limit, no cache) |
-| Privacy | Minimal personal data sent to model providers; AI logs store metadata, not full prompts, by default |
+| Privacy | Minimal personal data sent to model providers; usage logs (`ai_usage_logs`) store metadata, not prompts. Assistant conversations are stored so the customer can continue them (deleted with the account); tool-call audit rows keep their arguments for 90 days and lose them on account deletion |
 | Accessibility | WCAG 2.1 AA contrast, keyboard navigation, `prefers-reduced-motion` respected |
 | Maintainability | Modular monolith, package-per-feature, tests at unit/integration/API level, documented decisions |
 | Observability | Structured JSON logs with request IDs, AI usage logs, job metrics, `/readyz` |
